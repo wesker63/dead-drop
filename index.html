@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1216">
+  <title>暗牌交锋 / DEAD DROP</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23e24031' d='M0 23L10 1h5L5 23zm8 0L18 1h5L13 23z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="lobby" aria-label="暗牌交锋">
+    <div class="menu-scene">
+      <section id="titleScreen" aria-label="主菜单">
+        <div id="titleArt" aria-hidden="true">
+          <i class="beacon"></i><i class="scope-light"></i>
+          <canvas id="titleRain"></canvas>
+        </div>
+        <h1 class="sr-only">暗牌交锋 / DEAD DROP</h1>
+        <button id="titleSound" aria-label="音效开关"></button>
+        <nav id="mainChoices" aria-label="行动选择">
+          <button id="startAction" class="current"><i data-icon="diamond"></i><b>开始行动</b></button>
+          <button id="startTraining" data-book="training" aria-label="战术演练"><i data-icon="target"></i><b>战术演练</b><span id="recommended">新手推荐</span></button>
+          <button data-book="agents"><i data-icon="folder"></i><b>探员档案</b></button>
+          <button data-book="manual"><i data-icon="book"></i><b>行动手册</b></button>
+          <button data-book="records"><i data-icon="orders"></i><b>行动记录</b></button>
+          <button data-book="settings"><i data-icon="gear"></i><b>系统设置</b></button>
+        </nav>
+        <footer><span>V3.0　/　<span id="alphaVersion">Alpha 0.6.1</span></span><span>雨夜港区 · 07 号码头</span></footer>
+      </section>
+      <section id="folio" hidden aria-labelledby="bookHeading">
+        <header>
+          <button id="closeBook"><i data-icon="next"></i>返回主菜单</button>
+          <h2><i data-icon="falcon"></i><span id="bookHeading"></span></h2>
+          <strong>DEAD DROP</strong>
+        </header>
+        <section id="trainingPage" hidden>
+          <div class="left-leaf book-index">
+            <span class="folio-id" id="lessonCount"></span><h3>新手教学</h3>
+            <nav id="lessonList" aria-label="独立课程">
+              <button data-lesson="1">第一次下令</button>
+              <button data-lesson="2">看穿与反制</button>
+              <button data-lesson="3">暗箱行动</button>
+            </nav>
+            <p>三课可独立选择。<br>演练不计入正式行动记录。</p>
+          </div>
+          <div class="right-leaf lesson-sheet">
+            <div id="lessonBrief" aria-live="polite">
+              <span class="folio-id" id="lessonNo"></span>
+              <h3 id="lessonName"></h3><p id="lessonIntro"></p>
+            </div>
+            <button id="enterLesson" class="brush" disabled>暂未开放</button>
+            <div class="drill"><span>不需要引导？与 AI 完整对战。</span><button id="freeDrill">自由演练 →</button></div>
+          </div>
+        </section>
+        <section id="agentsPage" hidden>
+          <nav id="factions" aria-label="阵营">
+            <button data-faction="ally"><i data-icon="falcon"></i>灰隼</button>
+            <button data-faction="enemy"><i data-icon="obsidian"></i>黑曜石</button>
+          </nav>
+          <div class="left-leaf">
+            <div id="filePortrait" class="portrait"></div>
+            <nav id="fileRoster" aria-label="选择探员"></nav>
+          </div>
+          <div class="right-leaf">
+            <div class="agent-name"><h3 id="fileName"></h3><strong id="fileCode"></strong><em class="ink-seal">机密</em></div>
+            <div id="fileFacts"></div>
+            <div class="file-caption">行动指令<span id="fileHint"></span></div>
+            <div id="fileSkills" aria-label="选择演示技能"></div>
+            <button id="playDemo" class="brush"><i data-icon="play"></i>播放演示</button>
+          </div>
+        </section>
+        <section id="manualPage" hidden>
+          <div class="left-leaf book-index">
+            <span class="folio-id">FIELD MANUAL　/　02</span><h3>行动目录</h3>
+            <nav id="chapters" aria-label="手册目录"></nav>
+            <a href="rules.html" target="_blank" rel="noopener">完整 3.0 规则书 ↗</a>
+          </div>
+          <div class="right-leaf">
+            <div id="chapterText" tabindex="0" role="region" aria-label="规则正文" aria-live="polite"></div>
+            <div class="page-turn"><button id="prevChapter">← 上一页</button><span id="pageNo"></span><button id="nextChapter">下一页 →</button></div>
+          </div>
+        </section>
+        <section id="recordsPage" hidden>
+          <div class="left-leaf record-index">
+            <span class="folio-id">MISSION LOG　/　灰隼小队</span>
+            <h3>累计战绩<span id="recordCount"></span></h3>
+            <div id="recordTotals">
+              <span><b id="winCount"></b>胜利</span><span><b id="lossCount"></b>战败</span><span><b id="drawCount"></b>平局</span>
+            </div>
+            <div class="record-entry">
+              <h4 id="recordTitle"></h4><p id="recordSummary"></p>
+            </div>
+            <p id="recordHint" role="status"></p>
+            <button id="recordStart" class="brush"><i data-icon="diamond"></i>开始行动</button>
+          </div>
+          <div class="right-leaf record-sheet">
+            <div class="record-heading"><i data-icon="orders"></i>正式行动<span>存活与伤害均按我方 / 敌方排列</span></div>
+            <div id="recordList" aria-live="polite"></div>
+            <div class="page-turn">
+              <button id="prevRecords">← 上一页</button><span id="recordPage"></span><button id="nextRecords">下一页 →</button>
+            </div>
+          </div>
+        </section>
+        <section id="settingsPage" hidden>
+          <div class="left-leaf book-index">
+            <span class="folio-id">DEAD DROP　/　V3.0</span><h3>行动偏好</h3>
+            <div class="dispatch-art" aria-hidden="true"><i data-icon="signal"></i></div>
+            <p id="storageHint" role="status">设置会自动保存在当前浏览器。</p>
+            <button id="resetPrefs">恢复默认设置</button>
+          </div>
+          <div class="right-leaf preferences">
+            <label>游戏音效<input id="prefAudio" type="checkbox"></label>
+            <div class="volume-row"><label for="prefVolume">音效音量</label>
+              <input id="prefVolume" type="range" min="0" max="100" step="5">
+              <output for="prefVolume" id="volumeValue"></output><button id="testSound">试听</button>
+            </div>
+            <p id="audioHint" role="status" hidden>音频暂不可用，可重新开启音效。</p>
+            <label>默认演出速度<select id="prefSpeed"><option value="2">慢放　0.65×</option><option value="0">标准　1×</option><option value="1">快速　2.5×</option></select></label>
+            <label>主菜单动态效果<input id="prefMotion" type="checkbox"></label>
+            <div class="radio-pref">行动电报<button id="resetRadio">归位至 3 行</button></div>
+          </div>
+        </section>
+      </section>
+    </div>
+    <div id="launchScreen" hidden role="status"><span>行动批准</span></div>
+  </main>
+  <main class="desk" id="desk" hidden>
+    <header class="masthead">
+      <section class="intercepts" aria-label="截获意图">
+        <div class="brass plate"><i data-icon="signal"></i>截获意图<span id="intelNote"></span></div>
+        <div class="intent-pool" id="intentPool"></div>
+
+      </section>
+      <div class="mission">
+        <b class="brass" id="roundLabel"></b><span id="phaseLabel"></span>
+      </div>
+      <div class="alert-bank">
+        <button id="alerts" aria-describedby="alertDetail" aria-expanded="false"></button>
+        <span id="specialStatus"></span>
+        <div id="alertDetail" role="tooltip"></div>
+      </div>
+      <details class="menu" id="menu">
+        <summary aria-label="行动菜单" title="行动菜单"><i data-icon="gear"></i></summary>
+        <nav class="utilities" aria-label="行动菜单">
+          <h2>暗牌交锋 <small>DEAD DROP</small></h2>
+          <button id="galleryBtn">技能图鉴</button><button id="helpBtn">规则速查</button>
+          <button id="reportBtn" aria-haspopup="dialog">公开战报</button>
+          <button id="matchPrefsBtn" aria-haspopup="dialog">局内设置</button>
+          <button id="soundBtn" aria-pressed="true"></button>
+          <button id="tutorialBtn">重新演练</button><button id="restartBtn">新行动</button>
+          <button id="homeBtn">返回主菜单</button>
+          <small id="sessionTag"></small>
+        </nav>
+      </details>
+    </header>
+
+    <section class="operation" aria-label="雨夜港区 · 07 号码头">
+      <div class="sr-only"><span id="missionLabel"></span>灰隼 <span id="allyCount"></span> 黑曜石 <span id="enemyCount"></span></div>
+      <div class="stage" id="stage">
+        <div class="scene" id="scene" aria-hidden="true">
+          <div class="harbor" id="harbor"><canvas id="quay"></canvas></div>
+          <canvas id="weather"></canvas>
+          <canvas id="ensemble"></canvas>
+        </div>
+        <div class="battlefield" id="battlefield"></div>
+        <div class="fx" id="combatFx" aria-hidden="true"></div>
+      </div>
+      <div class="field-footer">
+        <span id="fieldHint" aria-live="polite"></span>
+        <span id="lockHint"><i data-icon="target"></i>准星锁定槽位，换入者承受攻击</span>
+      </div>
+      <div class="tutorial-bubble" id="tutorialBubble" hidden>
+        <b id="guideStep"></b><span id="guideText" aria-live="polite"></span>
+        <button id="guideHelp" hidden>提示</button>
+        <button id="guideNext" class="guide-action" hidden>继续</button>
+        <button id="leaveLesson" class="skip-guide">退出教学</button>
+      </div>
+      <div id="skillHint" hidden role="status"></div>
+    </section>
+
+    <section id="lessonSummary" hidden aria-labelledby="summaryHeading">
+      <h2 id="summaryHeading"></h2><div id="summaryNotes"></div>
+    </section>
+    <section class="command-panel" aria-label="指令规划">
+      <div class="commander" id="commander">
+        <div class="hero-figure" aria-hidden="true"></div>
+        <div id="commandTitle"></div>
+        <div class="swap-tools">
+          <button class="brass" id="swapBtn">换位</button>
+          <button id="undoSwapBtn" hidden>撤销换位</button>
+        </div>
+      </div>
+      <div class="command-cards" id="commandCards"></div>
+      <div id="teamQuota" aria-live="polite" aria-label="整队已选指令与上限"></div>
+    </section>
+
+    <section class="playback" aria-label="结算演出">
+      <div id="shotInfo" hidden><span class="portrait" id="shotFace"></span><strong id="shotName"></strong><span id="shotNumber"></span></div>
+      <div id="stageTitle" aria-live="polite"></div>
+      <div id="shotMeter" aria-hidden="true"><i></i></div>
+      <div class="beat-track" id="beatTrack"><span data-beat="1">01 暗箱</span><span data-beat="2">02 强攻</span><span data-beat="3">03 破防</span><span data-beat="4">04 清理</span></div>
+    </section>
+    <section class="debrief" aria-label="终局回顾" hidden id="debrief">
+      <small>行动档案　/　07 号码头</small>
+      <h2 id="outcome"></h2>
+      <p id="summaryLine"></p>
+    </section>
+    <div class="action-row" id="actionRow">
+      <div id="planStatus" aria-label="探员准备情况" aria-live="polite"></div>
+      <button class="brass" id="executeBtn" disabled>盖章执行</button>
+      <div id="reviewActions" hidden>
+        <button class="brass" id="returnResult">查看结算</button>
+        <button class="brass" id="playAgain">新行动</button>
+      </div>
+      <div id="filmControls" hidden>
+        <button id="filmSound" aria-label="战斗音效"></button>
+        <button id="speedBtn" title="切换结算播放速度">▶ 1×</button>
+        <button id="pauseBtn">暂停</button><button id="skipBtn">跳过演出</button>
+      </div>
+    </div>
+    <section class="report-panel" id="radio" aria-label="行动电报">
+      <header id="grip" title="拖动标题栏移动电报，双击归位">
+        <h2><i data-icon="pulse"></i><button id="latest" hidden>↓ 最新</button><span>行动电报</span></h2>
+        <select id="radioFilter" aria-label="电报类型" hidden><option value="all">全部类型</option><option value="intel">情报与警戒</option><option value="combat">交战与装置</option><option value="cost">冷却与刷新</option></select>
+        <select id="reportRound" aria-label="回看回合" title="回看某一回合"></select>
+        <button id="radioFold" hidden title="收起并归位 (Esc)" aria-label="收起电报"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M2 5l6 6 6-6"/></svg></button>
+        <button id="radioHome" title="恢复停靠位置" aria-label="电报归位" hidden>↘</button>
+        <button id="radioLess" title="缩小电报" aria-label="缩小电报">−</button>
+        <button id="radioMore" title="放大电报" aria-label="放大电报">＋</button>
+      </header>
+      <div class="report-stream" id="reportStream" tabindex="0" role="log" aria-live="polite" aria-label="行动记录，向上滚动查看历史"></div>
+    </section>
+  </main>
+
+  <dialog id="gallery" aria-label="技能图鉴">
+    <div class="dialog-heading"><h2>技能图鉴 <small> / FIELD DOSSIERS</small></h2><button id="closeGallery" aria-label="关闭图鉴">×</button></div>
+    <nav id="galleryTabs" aria-label="角色档案"></nav>
+    <div class="gallery-scene">
+      <div id="characterPrint"></div>
+      <div id="galleryStage" class="stage">
+        <div id="examples"></div>
+        <div class="fx" id="exampleFx" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div id="gallerySkills" aria-label="点击技能播放动画"></div>
+    <button id="dossierSpecial" type="button"></button>
+    <div class="gallery-copy"><p id="skillInfo"></p><button id="slowSkill" aria-pressed="false">半速</button><button id="replaySkill">重播动作</button></div>
+  </dialog>
+
+  <dialog id="matchPrefs" aria-labelledby="matchPrefsTitle">
+    <header class="dialog-heading">
+      <h2 id="matchPrefsTitle">局内设置 <small>FIELD SETTINGS</small></h2>
+      <button id="closePrefs" aria-label="关闭设置">×</button>
+    </header>
+    <label class="pref-line">游戏音效<input id="matchAudio" type="checkbox"></label>
+    <div class="pref-line volume-row"><label for="matchVolume">音效音量</label>
+      <input id="matchVolume" type="range" min="0" max="100" step="5">
+      <output for="matchVolume" id="matchVolumeValue"></output>
+    </div>
+    <p id="matchSoundHint" role="status"></p>
+    <div class="pref-line">本局演出速度
+      <div id="matchRates" role="group" aria-label="本局演出速度">
+        <button value="2">0.65×</button><button value="0">1×</button><button value="1">2.5×</button>
+      </div>
+    </div>
+    <p id="speedNote"></p>
+    <div class="pref-line" id="matchRadioRow">行动电报<button id="matchRadio">归位至 3 行</button></div>
+    <footer><button class="brass" id="backToGame">返回当前对局</button></footer>
+  </dialog>
+  <dialog id="helpDialog" aria-labelledby="quickTitle">
+    <header class="dialog-heading">
+      <h2 id="quickTitle"><i data-icon="book"></i>规则速查 <small>FIELD MANUAL　/　3.0</small></h2>
+      <button id="closeHelpBtn" aria-label="关闭规则">×</button>
+    </header>
+    <div class="quick-body">
+      <nav id="quickChapters" aria-label="速查分类"></nav>
+      <div id="quickText" role="region" aria-label="速查正文" tabindex="0" aria-live="polite"></div>
+    </div>
+    <footer class="manual-link">
+      <a href="rules.html" target="_blank" rel="noopener">完整 3.0 规则书 ↗</a>
+      <button id="returnToMatch" class="brass">返回当前对局</button>
+    </footer>
+  </dialog>
+  <dialog id="decision" aria-labelledby="decisionTitle" aria-describedby="decisionHint">
+    <header><h2 id="decisionTitle"></h2><canvas id="listener" hidden aria-hidden="true"></canvas><span id="decisionRound"></span></header>
+    <p id="decisionHint"></p>
+    <div id="decisionIntel"></div>
+    <div id="decisionList" role="group" aria-label="可选指令"></div>
+    <footer><span id="decisionSummary" aria-live="polite"></span><button class="brass" id="confirmDecision">确认</button></footer>
+  </dialog>
+  <dialog id="resultDialog" aria-labelledby="resultTitle" aria-describedby="resultSummary">
+    <header>
+      <small id="resultEyebrow"></small>
+      <h2><span id="resultTitle"></span><span id="verdict"></span></h2>
+      <p id="resultSummary"></p>
+      <div class="round-stamp">行动轮数<b id="resultRounds"></b></div>
+    </header>
+    <table id="resultStats" aria-label="双方战后统计"></table>
+    <p class="stat-note">伤害按公开战报累计，含溢出伤害。格挡仅统计架招生效次数。</p>
+    <div class="result-actions">
+      <button id="resultHome">返回主菜单</button><button id="reviewBtn">回看终局</button>
+      <button id="resultReplay" aria-haspopup="dialog" autofocus>战报复盘</button>
+      <button id="newGameBtn" class="execute">开始新行动 →</button>
+    </div>
+  </dialog>
+  <dialog id="replayDialog" aria-labelledby="replayHeading">
+    <header class="panel-heading">
+      <div><small>DEAD DROP　/　PUBLIC LOG</small><h2 id="replayHeading">公开战报</h2></div>
+      <div class="round-picker">
+        <button id="prevRound">‹ 上一轮</button>
+        <select id="replayRound" aria-label="选择复盘轮次"></select>
+        <button id="nextRound">下一轮 ›</button>
+      </div>
+      <button id="closeReplay" aria-label="关闭公开战报">×</button>
+    </header>
+    <nav id="replayBeats" aria-label="选择复盘时段"></nav>
+    <div id="replayLog" tabindex="0" role="region" aria-label="公开事件" aria-live="polite"></div>
+    <footer>
+      <p id="replayScope"></p>
+      <button id="savePublic">导出公开战报 JSON</button>
+      <button id="returnReplay" class="brass"></button>
+    </footer>
+  </dialog>
+  <dialog id="courseDone" aria-labelledby="courseTitle">
+    <div class="dialog-heading"><small>FIELD TRAINING　/　战术演练</small><strong id="courseProgress"></strong></div>
+    <h2 id="courseTitle"></h2>
+    <p id="courseNotice"></p>
+    <button id="courseGallery">课后图鉴 · 六种杀手锏 →</button>
+    <div class="result-actions">
+      <button id="backToCourses" autofocus>返回目录</button><button id="repeatCourse">重学本课</button>
+      <button id="afterDrill" class="brass">自由演练 →</button>
+    </div>
+  </dialog>
+  <dialog id="resetDialog" aria-labelledby="resetTitle" aria-describedby="resetWarning">
+    <h2 id="resetTitle">恢复默认设置？</h2>
+    <p id="resetWarning">将重置音效、音量、默认演出速度、主菜单动态效果和电报布局。保留教学进度和行动记录。</p>
+    <div class="result-actions"><button id="cancelReset" autofocus>取消</button><button id="confirmReset">恢复默认</button></div>
+  </dialog>
+  <dialog id="leaveDialog" aria-labelledby="leaveTitle" aria-describedby="leaveWarning">
+    <h2 id="leaveTitle"></h2><p id="leaveWarning">当前对局尚未结束。离开后将无法继续本局。</p>
+    <div class="result-actions"><button id="keepPlaying" autofocus>继续本局</button><button id="leaveAction"></button></div>
+  </dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <!-- 两处手册共用的静态条文。只提供通用规则，不接收战局数据。 -->
+  <template id="manualSource">
+    <article data-ref="1、2" data-term="战场与胜负">
+      <h3>基础规则</h3>
+      <p><b>认清前后排</b>你指挥灰隼。双方都从中线向外数 1、2、3 槽。每队开局共 13 血，前排 5 血，另两人各 4 血。中槽各有耐久 2 的工事。</p>
+      <p><b>一轮怎么走</b>敌人先锁定行动。你看情报、试选、换位，再盖章。若用了全域监听，先确认是否改令。揭牌后按四拍结算，最后处理刷新。</p>
+      <p><b>何时分胜负</b>生命降到 0 就退场，空槽不补位。第四拍结束时，敌全灭且我方有人存活则胜，反之则负。双方全灭为平局，没有回合上限。</p>
+      <aside>示例　同一批伤害让双方最后一人同时退场，第四拍判平局。</aside>
+    </article>
+    <article data-ref="3、7、8" data-term="强制整备">
+      <h3>出牌与整备</h3>
+      <p><b>团队额度</b>每人每轮最多一张。每队最多两红、一黄、一蓝、一黑，杀手锏也占黑。执法官的镇压射击若伤到出黄的我方队员，我方下轮最多一红。</p>
+      <p><b>换位</b>盖章前可交换两名未被禁换的存活队员，最终只保留一次。两人当轮禁蓝，仍可受队友保护。不能换进空槽。</p>
+      <p><b>何时整备</b>先按不换位能行动的最多人数下令。换位不能减少人数。杀手锏只有你主动选择才计入，使用者先占一人和黑额度。</p>
+      <p><b>谁来整备</b>选好能行动的人，余下队员自动整备。无人能行动可直接盖章。整备不出牌，不开新冷却，也不额外刷新。旧冷却照走，仍可被攻击、保护或推动。</p>
+      <p><b>冷却怎么算</b>CD 1 要等一轮，CD 2 等两轮。红、蓝基础为 1，普通黑为 2。黄按实际形态计，完整贴脸为 2，其余为 1。</p>
+      <aside>示例　两名队员都只剩蓝，第三人能出红。安排一蓝一红，另一人整备。</aside>
+    </article>
+    <article data-ref="6、7、8" data-term="红牌、蓝牌与反击">
+      <h3>红黄蓝克制</h3>
+      <p><b>红 · 先开火</b>未被挡住的一枪造成 1 伤。射中没有工事或有效架招保护的出黄者，可把黄降一级，每张黄最多降一次。打穿工事的那一枪不压黄。</p>
+      <p><b>蓝 · 挡一枪</b>清道夫和执法官护自己及紧邻的身后一槽，共用一次。其余蓝只护自己。直接挡自己的红反击 1 点，替人挡或接住穿透弹不反击。</p>
+      <p><b>黄 · 破防</b>贴脸或中距可同时拆工事和碎蓝。远距有工事挡着就碰不到蓝。碎蓝让保护人的蓝延后 1 轮，黄拆非预置工事会让存活部署者的普通黑延后 1 轮。</p>
+      <aside>示例　红弹打掉最后 1 点工事耐久，穿透后被本人架招挡住。人没失血，也没有反击。</aside>
+    </article>
+    <article data-ref="1、6、8" data-term="黄牌与位移">
+      <h3>射程与击退</h3>
+      <details><summary>黄牌判定表 · 伤害与冷却</summary>
+        <table aria-label="黄牌判定表 · 伤害与冷却"><thead><tr><th scope="col">实际形态</th><th scope="col">无防护</th><th scope="col">仅蓝</th><th scope="col">仅工事</th><th scope="col">工事和蓝都有</th><th scope="col">CD</th></tr></thead>
+          <tbody><tr><th scope="row">完整贴脸</th><td>2 伤、推</td><td>1 伤、碎蓝、推</td><td>1 伤、拆、不推</td><td>1 伤、拆、碎蓝、不推</td><td>2</td></tr>
+            <tr><th scope="row">中距或贴脸受压</th><td>1 伤</td><td>0 伤、碎蓝</td><td>0 伤、拆</td><td>0 伤、拆、碎蓝</td><td>1</td></tr>
+            <tr><th scope="row">中距受压</th><td>0 伤</td><td>0 伤、留蓝</td><td>0 伤、拆</td><td>0 伤、拆、留蓝</td><td>1</td></tr>
+            <tr><th scope="row">距离 ≥3</th><td>1 伤</td><td>0 伤、碎蓝</td><td>0 伤、不扣耐久</td><td>0 伤、工事和蓝均保留</td><td>1</td></tr></tbody>
+        </table><div>拆＝整处摧毁。碎蓝＝消耗姿态并延时。推＝仅推动生还者。</div>
+      </details>
+      <p><b>能打哪里</b>开轮确定射程，换位不会重算。常规范围内没有活人时，该技能可选对面任一存活槽。盖章后瞄准的是槽，人走了不会追击。</p>
+      <p><b>怎么算距离</b>攻击者槽号加目标槽号，再减 1。距离 1 为贴脸，2 为中距，3 及以上为远距。贴脸受压变中距，中距受压只能拆工事，远距受压仍是远距。</p>
+      <p><b>谁会后退</b>完整贴脸命中存活目标时，工事吸收击退，单独架招挡不住推。向后退一格，有人就挤换，到末槽停下。强制移入时，两名换位者都要查雷。</p>
+      <aside>示例　己 1 打敌 1，目标有蓝没有工事。黄未受压时打 1、碎蓝，目标活着就退到敌 2。</aside>
+    </article>
+    <article data-ref="4、8、9" data-term="情报、警戒">
+      <h3>情报与警戒</h3>
+      <p><b>红框与牌背</b>红框只报红黄直击的槽和次数。通常前排明示牌色，中排匿名，后排问号。讯问官令相邻队友多隐藏一档，刺客默认问号。徽记和牌背合算一张。</p>
+      <p><b>观测与窃听</b>狙击手在己 3 用红伤人，下轮跟人看牌色。窃听跟槽，安装后两轮开轮各查一次，有效时可见指令和目标。普通干扰不遮红框，黑洞下锁定未知。</p>
+      <p><b>警戒满 3 格</b>我方成功换位脱险、有效窃听、反击伤人、碎蓝、完整贴脸命中或使用杀手锏，各加 1。下轮进入识破，中排隐藏，轮末清零。敌人看不到你的草稿。</p>
+      <aside>示例　你在敌 2 安了窃听。敌人下轮开局前换了人，窃听查到的是新占位者。</aside>
+    </article>
+    <article data-ref="5、6、8" data-term="到期雷">
+      <h3>工事与陷阱</h3>
+      <p><b>工事先挡红</b>每发先扣 1 耐久，归零的那发会穿透，再判蓝。普通建造最多维持两处。预置上限 2，新建上限 3，修复只回到原上限。</p>
+      <p><b>同槽冲突</b>工事与雷、窃听互斥，雷和窃听可以共存。已有装置优先，空槽同时普通部署时工事优先。区域杀手锏优先于两者。</p>
+      <p><b>何时引爆</b>原地站立或主动换位不踩雷。强制移入炸 2，蓝挡不住。未触发的雷到下轮第四拍引爆，普通雷炸 2，连环雷区新雷炸 1。空槽只清雷。</p>
+      <p><b>追加击退</b>黄牌推人或挤换踩到爆破手的雷，生还者可再退一格。每串最多追加一次，新落点仍会触雷。</p>
+      <aside>示例　有人被推入刚布的连环雷区，立即受 2 伤。若一直站在原槽，等新雷到期只受 1 伤。</aside>
+    </article>
+    <article data-ref="5、7" data-term="杀手锏与优先级">
+      <h3>杀手锏</h3>
+      <details><summary>杀手锏对照表 · 九种组合</summary>
+        <table aria-label="杀手锏对照表 · 九种组合"><thead><tr><th scope="col">我方 ↓ ／ 敌方 →</th><th scope="col">信号黑洞</th><th scope="col">身份互换</th><th scope="col">镇压令</th></tr></thead>
+          <tbody><tr><th scope="row">全域监听</th><td>初始无情报，确认监听后全明，可改一张</td><td>看见封存的互换对象，可改一张，第一拍再互换</td><td>先看见镇压与其他指令，完成至多一次改牌，再撤仍在的普通黄。监听不退还</td></tr>
+            <tr><th scope="row">连环雷区</th><td>规划时盲选，第一拍仍按槽布雷</td><td>先互换，旧雷炸换入后的占位者，再补新雷。原槽的直击豁免不挡雷</td><td>雷区照常布设，队友只损失普通黄</td></tr>
+            <tr><th scope="row">工事展开</th><td>规划时无常规情报，第一拍仍展开</td><td>敌方换人、我方建工事，双方效果都成立</td><td>工事照常展开，队友只损失普通黄</td></tr></tbody>
+        </table><div>从左侧选我方，再向右找敌方。每队每局只能发动一次。</div>
+      </details>
+      <p><b>每队一次</b>有人退场或生命降到一半及以下，双方下轮解锁，最迟第 4 轮。占本人行动和黑额度，普通黑冷却不影响发动。</p>
+      <p><b>灰隼</b>工事展开建修三槽。连环雷区引爆旧雷再补三雷。全域监听看清敌令，可保留原案或改一名队友的一条普通指令，只改目标也算一次。</p>
+      <p><b>黑曜石</b>镇压令撤掉监听后仍保留的普通黄。信号黑洞遮蔽意图和预警。身份互换让刺客原槽的红黄直击落空，雷仍有效。</p>
+      <p><b>轻虚弱</b>刷新后，存活使用者下轮仍在冷却的普通牌各延后 1 轮。已能使用的牌不受影响。</p>
+      <aside>示例　监听看见镇压令，把队友的黄改成合法红，红会保留。只改黄的目标仍会被撤。</aside>
+    </article>
+    <article data-ref="1、6、7" data-term="阵地暴露">
+      <h3>特殊判定</h3>
+      <p><b>四拍顺序</b>① 互换与部署　② 红牌与反击　③ 黄牌与位移触雷　④ 到期雷、清理与胜负。伤害按批同时结算，同批已成立的反击不会因阵亡取消。</p>
+      <p><b>反击刷新</b>反击伤人可刷新本人一种下轮仍冷却的非蓝牌。狙击手首次成功反击另获全队同色刷新，先全队后个人。唯一选项自动执行，无可用项则作废。</p>
+      <p><b>阵地暴露</b>双方合计至多 4 人时，连续 2 轮无人失血会收到预警。再一轮无人失血，随后开轮在敌人封存前移除所有有人槽工事，含预置工事。空槽工事、雷和窃听保留。</p>
+      <p><b>计数何时重置</b>有人失血、存活超过 4 人或暴露实际移除工事时归零。只掉耐久不算失血。达标后无工事可移除，就在后续开轮继续检查。</p>
+      <aside>示例　最后两人同批互射，先显示的致命一枪不会取消另一发已经成立的伤害。</aside>
+    </article>
+  </template>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
