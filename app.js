@@ -65,7 +65,7 @@
     $('matchAudio').checked=!muted;
     matchAudioStatus();
     $('testSound').disabled=muted;
-    $('titleSound').innerHTML = icon(muted ? 'mute' : 'sound');
+    $('titleSound').textContent = muted ? '音效 · 关' : '音效 · 开';
     $('titleSound').title = muted ? '开启音效' : '关闭音效';
     $('titleSound').setAttribute('aria-pressed', !muted);
     $('prefAudio').checked = !muted;
@@ -1741,21 +1741,21 @@
     inquisitor: [null, 'ray', 'psyche', 'jam'],
     assassin:   ['hunt', 'blink', null, 'trip']
   };
-  const light = {red:'#ff603d',yellow:'#ffbb32',blue:'#50c8ff',black:'#c7a4ff',counter:'#64f5ed'};
+  const light = {red:'#d4554e',yellow:'#c89b4f',blue:'#6392b4',black:'#8e7ca6',counter:'#ddd5c5'};
   const clamp = v => Math.min(1,Math.max(0,v));
   const progress = (v,a,b) => clamp((v-a)/(b-a));
   const tau = Math.PI*2;
   const reduce = root.matchMedia('(prefers-reduced-motion: reduce)');
   // Local model space: boots at y=0, forward is +x. Mirror only at the stage boundary.
   const actors = (() => {
-    const ink='#0a101b', edge='#ffe3a0', chalk='#fff2d1', steel='#94a6ae';
+    const ink='#0a0c0f', edge='#d8d0c0', chalk='#ece5d6', steel='#7d858d';
     const uniforms = {
-      cleaner:    ['#182637','#314256','#697986','#63e5df','#ffcc9b','#ad5941'],
-      bomber:     ['#26313c','#42464b','#808588','#ffab35','#ffc385','#b75a32'],
-      sniper:     ['#192b3d','#2e4861','#6491a1','#54ece3','#ffd3b1','#c47159'],
-      warden:     ['#1a202e','#3a4051','#787e8e','#ff422e'],
-      inquisitor: ['#2a162a','#662036','#bd3547','#ff5368','#ffe0c4','#dc8174'],
-      assassin:   ['#191726','#36314a','#6b637f','#ff4734','#cc8051','#753633']
+      cleaner:    ['#14171c','#262b32','#545b64','#8b939b','#cfc6b7','#7e776c'],
+      bomber:     ['#171a1f','#2c3138','#5a6068','#968e82','#cbc1b0','#7e756a'],
+      sniper:     ['#12151a','#242930','#505760','#a8a092','#d8d0c2','#867f74'],
+      warden:     ['#121418','#262b32','#5c636d','#b62d28'],
+      inquisitor: ['#13151a','#242930','#525861','#b22c27','#d7cfc1','#877f76'],
+      assassin:   ['#111317','#22262c','#4e545d','#a42823','#c9c0b0','#787066']
     };
     const paths=new Map();
     const rad=Math.PI/180;
@@ -1766,15 +1766,15 @@
     const smooth=x=>x*x*(3-2*x);
     const ramp=(t,a,b)=>smooth(progress(t,a,b));
     const pulse=(t,a,b,c,d)=>ramp(t,a,b)*(1-ramp(t,c,d));
-    const roleScale={cleaner:1,bomber:.97,sniper:.97,warden:1.055,inquisitor:1,assassin:.985};
+    const roleScale={cleaner:1,bomber:.98,sniper:.98,warden:1.055,inquisitor:.99,assassin:.99};
     const rests={
       // forward lean, hip height, boot spread, trigger hand, barrel angle, off hand
-      cleaner:    [ 5, 91,26, [21,17],  33, [22,21]],
-      bomber:     [ 7, 87,30, [ 5,16], -18, [34,8]],
-      sniper:     [ 4, 91,23, [ 8,17],  29, [31,25]],
-      warden:     [ 8, 87,30, [15,12], -14, [31,23]],
-      inquisitor: [-5, 94,18, [21,19], -24, [27,-9]],
-      assassin:   [17, 79,37, [ 2,26],  19, [42,10]]
+      cleaner:    [ 4,102,27, [22,19],  30, [21,23]],
+      bomber:     [ 6, 98,30, [ 6,18], -16, [34,10]],
+      sniper:     [ 3,102,24, [ 9,19],  26, [31,26]],
+      warden:     [ 6, 99,31, [16,14], -12, [31,22]],
+      inquisitor: [-3,105,19, [21,21], -22, [25,-6]],
+      assassin:   [14, 91,35, [ 5,25],  18, [34,14]]
     };
     // Every action sets independent contacts for both hands and boots.
     // The common pose blends to the chosen technique, then returns to rest.
@@ -1960,22 +1960,22 @@
       const femme=id==='inquisitor', scout=id==='sniper', chief=id==='cleaner';
       const longGun=(scout||punk)&&!p.hide;
       const direction=point.dir || (sheet[id]<3?1:-1);
-      const h=point.h, unit=h/221*roleScale[id];
+      const h=point.h, unit=h/230*roleScale[id];
       const gap=target ? target.x-point.x : 0;
       const travel=Math.sign(gap)*Math.max(0,Math.abs(gap)-unit*(k==='breach'?92:105))*p.step*(1-(point.close||0)*.84);
       const x=point.x+travel+direction*h*p.shift;
-      const floor=point.y+h*.475-h*p.lift;
+      const floor=point.y+h*.478-h*p.lift;
       function path(d) {
         if (!paths.has(d)) paths.set(d,new Path2D(d));
         return paths.get(d);
       }
-      function part(d,color,outline=ink,w=2.1) {
+      function part(d,color,outline=ink,w=2.2) {
         const trace=path(d);
         if(color){ctx.fillStyle=color;ctx.fill(trace);}
         if(outline){ctx.lineWidth=w;ctx.strokeStyle=outline;ctx.stroke(trace);}
       }
       const paint=(d,c)=>part(d,c,null);
-      const seam=(d,c=ink,w=1.4)=>part(d,null,c,w);
+      const seam=(d,c=ink,w=1.5)=>part(d,null,c,w);
       function dot(x,y,r,c,ry=r) {
         ctx.beginPath();ctx.ellipse(x,y,r,ry,0,0,tau);ctx.fillStyle=c;ctx.fill();
       }
@@ -1984,83 +1984,109 @@
       }
       function face() {
         if (brute) {
-          part('M-23 -15L-25 -31Q-23 -48 -5 -49L13 -46L24 -38L26 -21L20 -4L10 2L-5 0Z',dark);
-          paint('M-22 -31L-18 -40L-7 -46L13 -44L20 -38L8 -41L-8 -39L-15 -31Z',lit);
-          part('M-23 -27L-16 -33L20 -36L27 -33L26 -20L6 -14L-16 -15Z',ink);
-          paint('M-14 -27L23 -32L21 -25L-9 -21Z',accent);
-          seam('M-7 -25L20 -29','#ffefbd',2.2);
-          part('M-11 -15L13 -21L25 -21L20 -5L11 2L-1 -2Z',mid);
-          paint('M-7 -14L13 -19L7 -6L-2 -4Z',lit);
-          seam('M11 -15L9 -9M15 -16L13 -10M19 -17L17 -11',ink,2);
-          part('M-26 -27L-16 -29L-10 -12L-13 -5L-24 -10Z',mid);
-          dot(-19,-18,4,ink);dot(-18,-18,2,accent);return;
+          // Cold War riveted matte dark-steel riot helmet with unlit shadowed eye slit
+          part('M-24 -14L-25 -32Q-22 -49 -3 -50L15 -47L25 -37L25 -19L19 -3L8 2L-8 0Z',dark);
+          paint('M-22 -31L-17 -41L-4 -48L14 -45L22 -37L9 -41L-7 -40L-15 -31Z',lit);
+          seam('M-19 -39Q-3 -49 16 -43',edge,1.8);
+          // Heavy riveted brow band
+          part('M-25 -34L25 -36L26 -27L-24 -25Z',mid);
+          seam('M-22 -31L22 -33',lit,1.4);
+          dot(-16,-30,1.6,edge);dot(-4,-31,1.6,edge);dot(10,-32,1.6,edge);dot(20,-32,1.6,edge);
+          // Deep dark unlit visor slit (NO glowing LED)
+          part('M-18 -27L24 -29L24 -20L-17 -19Z',ink);
+          seam('M-14 -26L21 -28','#495059',1.1);
+          // Bolted lower steel faceplate
+          part('M-13 -19L23 -20L20 -4L9 2L-6 -1Z',mid);
+          paint('M-9 -17L10 -18L6 -5L-3 -3Z',lit);
+          seam('M8 -18L6 -1',ink,1.8);
+          dot(-6,-11,1.5,ink);dot(16,-12,1.5,ink);
+          // Rear neck skirt guard
+          part('M-27 -27L-17 -28L-12 -11L-18 -4L-28 -11Z',mid);
+          seam('M-26 -24L-25 -12',lit,1.3);return;
         }
         if(rogue){
-          part('M-30 -5L-28 -26Q-25 -43 -11 -48L9 -46L28 -29L23 -9L8 4L-10 8Z',mid);
-          paint('M-27 -18L-22 -36L-10 -46L8 -44L18 -35L-6 -40L-18 -31Z',lit);
-          seam('M-25 -27L-18 -40L-10 -46L4 -45',edge,1.6);
-          part('M-20 -14L4 -35L28 -29L20 -4L4 4Z',ink);
-          paint('M-8 -18L5 -28L18 -25L10 -15Z',shade);
-          if(!p.eyes)seam('M-4 -21L5 -20',edge,2);
-          part('M-10 -14L9 -19L22 -13L17 -1L8 5L-5 0Z',dark);
-          paint('M-5 -13L10 -17L19 -13L6 -13L1 -7Z',lit);
-          dot(15,-23,9,ink);dot(15,-23,6,accent);dot(15,-23,3,edge);dot(16,-24,1.7,chalk);
-          seam('M21 -24L33 -25',accent,1.6);
-          part('M-30 -3L-23 -23L-4 -37L-15 -11L-10 6Z',dark);return;
+          // Deep charcoal rain hood + matte black cloth mask + cold natural shadowed male eyes (NO cybernetic eye)
+          part('M-30 -4L-28 -26Q-24 -45 -8 -50L12 -47L28 -28L22 -7L7 5L-12 7Z',mid);
+          paint('M-27 -17L-22 -37L-8 -48L11 -45L20 -35L-4 -41L-18 -31Z',lit);
+          seam('M-24 -28Q-16 -46 8 -46',edge,1.8);
+          // Deep hood shadow interior
+          part('M-19 -14L2 -36L26 -28L19 -4L3 4Z',ink);
+          // Brow & cold deep-set natural eyes
+          paint('M-5 -27L17 -26L15 -16L-6 -16Z',shade);
+          paint('M-2 -25L15 -24L13 -19L-2 -19Z',skin);
+          seam('M-4 -25L7 -24L16 -25',ink,2.8);
+          if(!p.eyes){
+            part('M1 -21L13 -21L11 -18L3 -18Z',chalk,ink,1.1);
+            dot(8,-20,1.6,ink);
+          } else seam('M1 -20L12 -20',ink,1.8);
+          // Matte charcoal cloth lower-face mask
+          part('M-11 -15L11 -18L22 -12L17 -1L7 5L-6 1Z',dark);
+          paint('M-6 -14L10 -16L19 -12L6 -11L-1 -6Z','#343a42');
+          seam('M-4 -9L15 -10',ink,1.4);
+          part('M-30 -2L-22 -24L-3 -38L-14 -10L-10 6Z',dark);return;
         }
         if(scout) {
-          at([-12,-36],p.flex*.66-4,()=>{
-            part('M1 -1Q-21 -12 -30 9Q-40 32 -63 26Q-53 35 -34 31L-47 38Q-22 36 -18 16L-9 8Z',dark);
-            paint('M-56 31Q-34 30 -27 13Q-22 2 -11 0L-19 9L-28 26Z',lit);
-            seam('M-54 29Q-32 31 -26 10L-17 1',accent,1.3);
+          // Dark sleek high ponytail (no cyan glow, no gold tie)
+          at([-12,-36],p.flex*.58-4,()=>{
+            part('M1 -1Q-20 -11 -29 10Q-39 32 -60 25Q-50 34 -32 30L-44 37Q-21 35 -17 15L-8 7Z',dark);
+            paint('M-52 30Q-32 29 -25 12Q-20 2 -10 0L-18 8L-26 25Z',lit);
+            seam('M-48 28Q-30 28 -24 10L-15 1',edge,1.2);
           });
-          dot(-13,-36,5,'#ca993d');
+          dot(-13,-36,4.2,'#2f353d');
         }
         if(femme){
-          part('M-24 1L-23 -32Q-20 -48 0 -47Q22 -46 23 -24L26 1L10 -2L-14 5Z','#e7d1c5');
-          paint('M-21 -23L-4 -26L15 -25L24 0L3 -4L-21 2Z','#8d6067');
+          // Ash-silver chin-length bob back layer
+          part('M-24 2L-23 -32Q-20 -48 0 -47Q22 -46 23 -24L25 1L9 -2L-14 5Z','#b5aea4');
+          paint('M-21 -23L-4 -26L15 -25L23 0L3 -4L-21 2Z','#6c6864');
         }
         part('M-10 -21L10 -16L5 6L-11 8Z',shade);
-        part('M-16 -28L-9 -38L10 -38L19 -31L19 -21L24 -14L20 -13L18 -4L11 0L0 -3L-10 -12L-18 -17Z',skin);
+        part('M-16 -28L-9 -38L10 -38L19 -31L19 -21L23 -14L19 -13L18 -4L11 0L0 -3L-10 -12L-18 -17Z',skin);
         paint('M-16 -28L-6 -27L-3 -14L9 -4L1 -4L-8 -10L-17 -17Z M9 -20L16 -23L18 -18L14 -16Z',shade);
-        seam('M21 -14L16 -13L17 -17',shade,1.15);
+        seam('M20 -14L16 -13L17 -17',shade,1.15);
         part('M-10 -18Q-15 -26 -18 -20Q-19 -14 -12 -12',skin,ink,1.3);
         if(chief) {
-          paint('M-12 -18L-3 -7L8 -6L13 -10L20 -10L18 -3L12 1L2 -1L-8 -8Z','#37303a');
-          seam('M1 -6L7 -2M-4 -10L4 -5','#947069');
-          seam('M5 -19L2 -10',shade,1.7);
+          // Cleaner: weathered charcoal beard + swept-back graying dark hair
+          paint('M-12 -18L-3 -7L8 -6L13 -10L19 -10L18 -3L12 1L2 -1L-8 -8Z','#2d3138');
+          seam('M1 -6L7 -2M-4 -10L4 -5','#6c6e70',1.3);
+          seam('M5 -19L2 -10',shade,1.6);
           part('M-14 -14L-24 -28L-20 -36L-24 -41L-11 -40L-14 -45L5 -47Q21 -49 24 -38L18 -31L6 -35L-5 -30L-10 -14Z',dark);
-          paint('M-20 -37L-8 -41L12 -43L21 -39L3 -40L-12 -35L-4 -35L-11 -25L-20 -30L-15 -32Z','#9ca5a2');
-          seam('M-19 -38L-8 -43L8 -45',chalk,1.7);
+          paint('M-20 -37L-8 -41L12 -43L21 -39L3 -40L-12 -35L-4 -35L-11 -25L-20 -30L-15 -32Z','#8f9496');
+          seam('M-19 -38L-8 -43L8 -45',edge,1.8);
         } else if(punk) {
-          part('M-12 -23L-18 -20L-23 -33L-17 -37L-21 -44L-7 -42L-8 -48L5 -45L11 -49L15 -44L24 -45L20 -39L25 -35L16 -29L2 -32Z','#a34420');
-          paint('M-21 -42L-8 -40L-6 -46L4 -42L11 -46L15 -42L20 -43L13 -37L-9 -35Z','#ff9c45');
-          seam('M-20 -28L17 -36',ink,5);
-          for(const x of [1,17]) {
-            dot(x,-34,10,ink);dot(x,-34,7.8,'#e37a19');
-            dot(x+1,-36,5.9,'#75351d');seam('M-2 -36L2 -40',chalk,2);
+          // Bomber: tousled dark charcoal hair + vintage matte iron blast goggles on forehead + stubble grin
+          paint('M-11 -16L-2 -6L11 -6L18 -9L17 -2L9 1L-6 -7Z','#3c3d40');
+          part('M-13 -21L-19 -22L-23 -34L-17 -38L-20 -44L-7 -43L-6 -48L6 -45L13 -48L17 -43L23 -43L19 -36L23 -32L14 -29L2 -32Z',dark);
+          paint('M-20 -41L-7 -41L4 -44L14 -44L19 -39L9 -37L-10 -36Z',lit);
+          seam('M-18 -40L-4 -44L12 -45',edge,1.5);
+          // Matte dark leather goggle strap & iron goggle rims
+          seam('M-21 -28L17 -35',ink,5.2);
+          seam('M-20 -28L16 -35','#3a3f46',2.2);
+          for(const gx of [1,16]) {
+            dot(gx,-34,9.2,ink);dot(gx,-34,7.4,'#525860');
+            dot(gx+1,-35,5.4,'#181c21');seam('M'+(gx-3)+' -36L'+(gx+1)+' -39',edge,1.7);
           }
-          seam('M13 -39L18 -40',edge,2.5);
-          part('M4 -11L17 -10Q10 -3 4 -11',chalk,ink,1);
+          part('M5 -10L16 -9Q10 -4 5 -10',chalk,ink,1.1);
         } else if(scout){
+          // Sniper: sleek dark hair + matte dark earpiece
           part('M-12 -15L-22 -22Q-27 -42 -8 -45L5 -46Q22 -44 22 -28L17 -29L15 -34L10 -28L-3 -21L2 -31L-9 -23Z',ink);
           paint('M-22 -28L-18 -39L-8 -43L11 -43L-4 -40L-15 -32L-13 -38Z',lit);
-          seam('M-22 -31Q-18 -45 1 -45',edge);
-          dot(-13,-18,5,ink);dot(-13,-18,2,accent);seam('M-12 -15L-4 -8L4 -8',ink,2);
+          seam('M-22 -31Q-18 -45 1 -45',edge,1.5);
+          dot(-13,-18,4.6,ink);dot(-13,-18,2,'#5e656d');seam('M-12 -15L-5 -8L3 -8',ink,1.7);
         } else {
-          part('M-24 0L-23 -30Q-17 -49 3 -46Q18 -43 22 -26L10 -26L8 -35L7 -26L-4 -25L-8 1L-18 3L-19 -14L-20 2Z','#f3e0cc');
-          paint('M-23 0L-22 -25L-17 -35L-18 -9L-13 -23L-11 -7L-9 -23L-8 -1L-17 2L-19 -14L-20 2Z','#bf9594');
-          seam('M-18 -28Q-15 -44 2 -44L12 -40',chalk,3);
-          seam('M-7 -27L-3 -39M3 -26L4 -36','#bd968b',1);
+          // Inquisitor: pale ash-silver bob with neat bangs + thin dark-iron round spectacles
+          part('M-24 0L-23 -30Q-17 -49 3 -46Q18 -43 22 -26L10 -26L8 -35L7 -26L-4 -25L-8 1L-18 3L-19 -14L-20 2Z','#d8d1c5');
+          paint('M-23 0L-22 -25L-17 -35L-18 -9L-13 -23L-11 -7L-9 -23L-8 -1L-17 2L-19 -14L-20 2Z','#8f8b84');
+          seam('M-18 -28Q-15 -44 2 -44L12 -40',chalk,2.4);
+          seam('M-7 -27L-3 -39M3 -26L4 -36','#78746e',1);
         }
-        seam('M4 -24L14 -22L16 -23',ink,chief||punk?2.6:1.6);
-        part(p.eyes?'M4 -19L14 -18':'M4 -20L15 -20L12 -17L8 -17Z',chalk,ink,1.4);
+        seam('M4 -24L14 -22L16 -23',ink,chief||punk?2.5:1.6);
+        part(p.eyes?'M4 -19L14 -18':'M4 -20L15 -20L12 -17L8 -17Z',chalk,ink,1.3);
         if(!p.eyes)dot(11,-19,1.7,ink);
-        if(!punk)seam('M10 -9L17 -9',femme||scout?'#af2837':ink,1.7);
+        if(!punk)seam('M10 -9L17 -9',femme?'#7a3130':ink,1.6);
         if(femme){
-          seam('M-7 -21L2 -20M15 -19L23 -20','#734322',1.4);
-          part('M1 -19A7 7 0 1 0 15 -19A7 7 0 1 0 1 -19M18 -19A3.6 6 0 1 0 25 -19A3.6 6 0 1 0 18 -19',null,'#98632e',1.4);
-          seam('M3 -20L7 -23',chalk,1.5);
+          seam('M-7 -21L2 -20M15 -19L23 -20','#2a2e34',1.4);
+          part('M1 -19A6.6 6.6 0 1 0 14.2 -19A6.6 6.6 0 1 0 1 -19M17.5 -19A3.4 5.8 0 1 0 24.3 -19A3.4 5.8 0 1 0 17.5 -19',null,'#2a2e34',1.5);
+          seam('M3 -20L7 -23',chalk,1.4);
         }
       }
       // Solve a two-link limb between a shoulder/hip and the hand/foot contact.
@@ -2071,164 +2097,171 @@
       }
       function limb(a,b,width,fn) {
         const dx=b[0]-a[0],dy=b[1]-a[1];
-        at(a,Math.atan2(-dx,dy)/rad,fn,width,Math.max(.1,Math.hypot(dx,dy)/40));
+        at(a,Math.atan2(-dx,dy)/rad,fn,width,Math.max(.1,Math.hypot(dx,dy)/44));
       }
       function leg(near) {
         const hip=plus(p.hip,[near?-8:8,0]), boot=near?p.rear:p.lead;
-        const knee=joint(hip,boot,46,near?-0.69:-1);
+        const knee=joint(hip,boot,53,near?-0.66:-.96);
         if(near&&p.kneel) {
           knee[0]=mix(knee[0],-8,p.kneel);knee[1]=mix(knee[1],-12,p.kneel);
         }
-        const width=brute ? 1.44 : femme ? .75 : scout ? .89 : punk ? 1.17 : 1;
+        const width=brute ? 1.38 : femme ? .76 : scout ? .86 : punk ? 1.08 : .96;
         limb(hip,knee,width,()=>{
-          part('M-12 -3L6 -7L13 0L11 24L8 43L-6 43L-12 29L-10 25Z',near?mid:dark);
-          paint('M-10 5L-3 13L-6 29L6 35L-4 36L-7 42L-11 30Z M12 12L5 17L10 6Z',dark);
+          part('M-11 -3L6 -7L12 0L10 25L7 45L-6 45L-11 30L-9 25Z',near?mid:dark);
+          paint('M-9 5L-3 13L-5 30L6 36L-4 38L-6 44L-10 31Z M11 12L5 17L9 6Z',dark);
           if(!femme) {
-            part('M-12 12L9 15L8 24L-12 21Z',ink);
-            if(near)part('M-14 10L-1 11L-2 27L-14 25Z',dark,ink,1.5);
-            seam('M-12 14L-3 15',lit,2);
+            part('M-11 12L9 15L8 24L-11 21Z',ink);
+            if(near)part('M-13 10L-1 11L-2 27L-13 25Z',dark,ink,1.5);
+            seam('M-10 14L-3 15',lit,1.8);
           }
-          seam('M-11 4L-12 10M-9 26L-6 36',lit,1.6);
+          seam('M-10 4L-11 12M-8 27L-5 38',edge,1.4);
         });
         limb(knee,boot,width,()=>{
-          part('M-7 -5L8 -3L9 11L6 39L-6 42L-10 15Z',near?dark:ink);
-          paint('M-9 9L-4 16L-5 32L-8 26Z M3 14L8 11L5 34L-1 28Z',near?mid:dark);
+          part('M-7 -5L8 -3L8 12L6 42L-6 45L-9 16Z',near?dark:ink);
+          paint('M-8 9L-4 17L-5 34L-7 27Z M3 15L7 12L5 36L-1 30Z',near?mid:dark);
           if(!femme){
-            part('M-6 -5L5 -8L11 -1L9 8L-3 11L-8 6Z',near?mid:dark);
-            seam('M-5 -4L4 -6L9 -2',lit,2);
-            seam('M-8 24L5 23M-8 29L4 28',ink,2);
-            if(near)seam('M-5 3L-1 7',accent,1.7);
-          }else seam('M-7 0L-3 34',lit,2);
+            part('M-6 -5L5 -8L10 -1L8 8L-3 11L-8 6Z',near?mid:dark);
+            seam('M-5 -4L4 -6L8 -2',edge,1.6);
+            seam('M-7 26L5 25M-7 31L4 30',ink,1.9);
+          }else seam('M-6 0L-3 36',lit,1.8);
         });
         at(boot,near?0:p.boot,()=>{
           part('M-8 -6L6 -7L10 -1L20 3L21 8L-9 8Z',near?dark:ink);
           paint('M-6 -5L5 -4L12 2L1 0Z',mid);
-          seam('M-6 6L19 6M11 1L18 3',lit,1.6);
+          seam('M-6 6L19 6M11 1L18 3',lit,1.5);
         },width,1);
       }
       function tails(){
-        if(chief||femme||rogue){
-          at(plus(p.hip,[-9,-26]),p.flex*.53+p.pitch*.34,()=>{
-            part('M-9 -4Q-16 25 -55 68L-33 63L-21 72L1 46L10 27L15 1Z',dark);
-            paint('M-10 8L-47 63L-27 54L-4 27L-18 58L-9 49L6 20Z',mid);
-            seam('M-10 3Q-21 40 -53 66L-25 57',lit,1.7);
-            seam('M-45 63L-29 57L-21 67',accent,1.8);
+        if(chief||femme||rogue||brute){
+          at(plus(p.hip,[-9,-28]),p.flex*.48+p.pitch*.32,()=>{
+            part('M-9 -4Q-16 28 -54 74L-31 68L-20 77L2 48L10 28L15 1Z',dark);
+            paint('M-10 9L-46 68L-26 58L-4 28L-17 62L-8 52L6 21Z',mid);
+            seam('M-10 3Q-21 43 -52 71L-24 61',edge,1.5);
           });
         }
         if(scout||rogue){
-          at(plus(p.hip,rotate([-10,-49],p.pitch)),p.flex,()=>{
-            part('M2 -7Q-24 -17 -43 4L-82 9Q-65 18 -45 15L-64 29L-41 22L-11 6L4 4Z',scout?'#dfc6a0':'#911e32');
-            paint('M-66 13L-44 10L-19 -3L-7 -4L-33 13Z',scout?'#a47f63':'#420f29');
-            seam('M0 -6Q-19 -14 -43 5L-72 9',scout?chalk:accent,2.8);
+          at(plus(p.hip,rotate([-10,-54],p.pitch)),p.flex*.85,()=>{
+            part('M2 -7Q-22 -16 -40 4L-72 9Q-57 17 -41 14L-56 26L-36 20L-10 6L4 4Z',scout?'#8f8b82':'#8a2420');
+            paint('M-58 12L-39 10L-18 -3L-7 -4L-30 12Z',scout?'#4f4e4b':'#4a1413');
+            seam('M0 -6Q-18 -13 -40 5L-64 9',scout?edge:'#b83832',2.2);
           });
         }
       }
       function torso() {
-        part('M-19 3L-24 -49L-12 -57L6 -57L22 -45L18 -28L13 -16L17 1Z',dark);
-        paint('M-15 -48L-4 -55L15 -48L20 -37L12 -23L14 -5L-6 -5Z',mid);
+        part('M-19 4L-24 -54L-12 -62L7 -62L22 -49L18 -30L13 -16L17 2Z',dark);
+        paint('M-15 -52L-4 -60L15 -52L20 -40L12 -24L14 -5L-6 -5Z',mid);
         if(chief||femme){
-          part('M-12 -54L13 -53L7 -18Z',chief?'#ddc7a8':ink);
-          paint('M-1 -52L8 -49L7 -43L11 -30L7 -23L1 -42Z',chief?accent:'#e42836');
-          part('M-17 3L-27 -46L-16 -52L-24 -68L-5 -62L7 -24L1 5Z',mid);
-          paint('M-16 -55L-9 -55L3 -31L-13 -45L-7 -47Z',lit);
-          seam('M-23 -65L-8 -60L4 -32',edge,1.6);
-          part('M10 -50L19 -56L23 -43L14 -40L19 -36L7 -23Z',mid);
-          seam('M13 -45L18 -43L9 -29',lit);
-          part('M-16 -9L14 -9L24 15L12 21L5 7L-3 26L-22 32Z',dark);
-          paint('M-15 -4L-4 -3L-10 18L-19 28Z',mid);
-          if(femme){dot(5,-42,3,accent);dot(5,-42,1,edge);}
+          // High-collared heavy dark charcoal wool trench / double-breasted officer coat (matte dark buttons, NO gold/cyan)
+          part('M-11 -59L12 -58L7 -22Z','#1d2127');
+          part('M-17 4L-27 -50L-16 -57L-24 -73L-5 -66L8 -26L1 6Z',mid);
+          paint('M-16 -60L-9 -60L3 -33L-13 -49L-7 -51Z',lit);
+          seam('M-23 -70L-8 -65L4 -34',edge,1.7);
+          part('M10 -55L19 -61L23 -47L14 -44L19 -39L7 -25Z',mid);
+          seam('M13 -49L18 -47L9 -31',lit,1.4);
+          part('M-16 -9L14 -9L24 18L12 24L5 8L-3 29L-22 36Z',dark);
+          paint('M-15 -4L-4 -3L-10 21L-19 31Z',mid);
+          // Matte dark coat buttons
+          for(const [bx,by] of [[-2,-38],[-2,-24],[6,-37],[6,-23]]){
+            dot(bx,by,2.6,ink);dot(bx-.5,by-.5,1.2,lit);
+          }
         }
         if (brute||punk) {
-          part('M-24 -52L1 -61L25 -47L26 -28L13 -12L-23 -16L-30 -33Z',mid);
-          part('M-13 -50L19 -50L25 -35L17 -25L-12 -29Z',dark);
-          paint('M-12 -49L16 -48L22 -39L4 -41L-10 -36Z',lit);
-          seam('M-8 -37L11 -35L21 -38',accent,3.6);
+          part('M-24 -56L1 -65L25 -51L26 -30L13 -12L-23 -16L-30 -35Z',mid);
+          part('M-13 -54L19 -54L25 -38L17 -26L-12 -30Z',dark);
+          paint('M-12 -53L16 -52L22 -42L4 -44L-10 -39Z',lit);
+          seam('M-10 -41L12 -39L21 -42',edge,1.7);
           if(brute){
-            part('M-22 -51L-25 -66L-2 -61L16 -55L21 -49L2 -45Z',dark);
-            seam('M-21 -63L0 -57L16 -52',lit,2);
+            // Heavy dark collar gorget & riveted breastplate
+            part('M-22 -55L-25 -70L-2 -65L16 -59L21 -53L2 -48Z',dark);
+            seam('M-21 -67L0 -61L16 -56',edge,1.8);
           } else {
-            part('M-26 -56L-11 -62L-4 -53L-19 -38L-24 -13L-37 -23Z','#8a411e');
-            seam('M-30 -29Q-29 -63 -11 -56L-5 -48','#ffab35',4.5);
-            seam('M-29 -30Q-28 -63 -11 -56',chalk,1.4);
-            seam('M-7 -51L8 -22',ink,7);seam('M-7 -51L8 -22',accent,3);
+            // Bomber: high dark charcoal utility collar + dark tactical harness straps (no orange tubes)
+            part('M-21 -54L-25 -69L-7 -63L4 -49L-12 -45Z',mid);
+            seam('M-23 -67L-8 -61',edge,1.6);
+            seam('M-8 -55L8 -22',ink,6.5);seam('M-8 -55L8 -22','#3d434b',2.5);
           }
-          for(let j=0;j<4;j++) at([-15+9*j,-21],-6,()=>{
-            part('M-4 -6L4 -6L4 8L-4 8Z',brute?dark:'#b55a23',ink,1.7);
-            seam('M-3 -3L2 -3',brute?steel:edge,2.4);
+          for(let j=0;j<4;j++) at([-15+9*j,-21],-5,()=>{
+            part('M-4 -7L4 -7L4 8L-4 8Z',dark,ink,1.6);
+            seam('M-3 -3L2 -3',steel,1.8);
           });
         }
         if(scout||rogue) {
-          part('M-21 -52L13 -49L18 -37L-12 -13L-23 -28Z',mid);
-          seam('M-19 -28L8 -47M-6 -12L15 -29',ink,5);
-          seam('M-18 -30L7 -48',lit,1.7);
+          part('M-21 -56L13 -53L18 -40L-12 -14L-23 -30Z',mid);
+          seam('M-19 -30L8 -51M-6 -13L15 -31',ink,4.5);
+          seam('M-18 -32L7 -52',lit,1.6);
           if(scout){
-            for(let j=0;j<4;j++) at([-11+5*j,-29-4*j],-33,()=>seam('M0 -5L0 4',edge,2.6));
+            for(let j=0;j<3;j++) at([-10+5*j,-31-4*j],-33,()=>seam('M0 -4L0 4',steel,2.1));
           } else {
-            paint('M-19 -56L9 -49L21 -29L11 -33L2 -24Z',dark);
-            seam('M-7 -39L2 -28L9 -35',accent,3);
+            paint('M-19 -60L9 -53L21 -31L11 -35L2 -25Z',dark);
+            seam('M-16 -56L8 -50',edge,1.4);
           }
         }
         part('M-19 -14L16 -12L17 -4L-18 -3Z',ink);
         part('M2 -12L11 -11L11 -5L2 -5Z',lit,ink,1.2);
         part('M-20 -15L-9 -15L-8 -1L-20 0Z',mid);
-        seam('M-17 -10L-12 -10',accent,2.8);
+        seam('M-17 -10L-12 -10',steel,2);
       }
       function limbArm(near,shoulder,hand) {
-        const elbow=joint(shoulder,hand,32,near?1:.8);
-        const width=(brute ? 1.44 : punk ? 1.18 : femme ? .78 : scout ? .9 : 1)*(near ? 1 : .93);
+        const elbow=joint(shoulder,hand,36,near?1:.8);
+        const width=(brute ? 1.38 : punk ? 1.1 : femme ? .78 : scout ? .86 : .96)*(near ? 1 : .93);
         limb(shoulder,elbow,width,()=>{
-          part('M-10 -6L4 -11L12 -3L10 16L8 30L12 35L6 43L-8 40L-11 31L-8 27L-14 9Z',near?mid:dark);
-          paint('M-10 2L-3 -7L5 -6L-6 1L-9 14Z M-9 28L7 18L-4 30L5 30L-8 37Z',near?lit:mid);
-          if(punk)part('M-9 18L10 18L12 37L5 44L-7 42L-10 34Z',near?skin:shade);
+          part('M-10 -6L4 -11L12 -3L10 17L8 32L11 37L6 45L-8 42L-10 33L-8 28L-13 9Z',near?mid:dark);
+          paint('M-10 2L-3 -7L5 -6L-6 1L-9 15Z M-9 29L7 19L-4 32L5 32L-8 39Z',near?lit:mid);
           if(!femme) {
             part('M-14 5L-6 -6L6 -6L11 5L10 17L-9 20Z',brute?mid:dark);
-            seam('M-13 6L-6 -3L4 -5',lit,2);
-            seam('M-8 7L-1 12L6 5',accent,2.8);
-          }else seam('M-11 5L-6 -6L2 -9',edge,1.6);
+            seam('M-13 6L-6 -3L4 -5',edge,1.7);
+            if(brute){dot(-6,7,1.4,edge);dot(5,6,1.4,edge);}
+          }else seam('M-11 5L-6 -6L2 -9',edge,1.5);
         });
         limb(elbow,hand,width,()=>{
-          part('M-8 -4L5 -6L10 3L8 27L5 40L-5 40L-10 10Z',femme?'#981c32':punk?shade:dark);
-          paint('M-7 -2L1 -3L6 11L1 28L-5 22Z',femme?accent:punk?skin:near?mid:dark);
-          if(punk)seam('M-6 4L-2 17L5 3L1 10',ink,2.5);
-          part('M-9 23L8 21L7 33L-7 35Z',femme?'#c51a36':ink);
-          seam('M-6 26L5 25',near?accent:lit,2.8);
+          // Full sleeves for bomber; matte dark-red leather gauntlet for inquisitor; dark charcoal coat sleeves for all others
+          part('M-8 -4L5 -6L10 3L8 29L5 43L-5 43L-10 11Z',femme?'#7c201d':dark);
+          paint('M-7 -2L1 -3L6 12L1 30L-5 24Z',femme?'#a82c27':near?mid:dark);
+          part('M-9 25L8 23L7 35L-7 37Z',femme?'#8f2420':ink);
+          seam('M-6 28L5 27',femme?'#c4433d':lit,2.2);
         });
       }
       function glove(hand,angle,open) {
         at(hand,angle,()=>{
-          part(open?'M-6 -4L0 -12L4 -12L4 -7L15 -6L18 -3L9 3L2 6L-7 6Z':'M-7 -4L-2 -9L7 -8L9 1L3 6L-6 4Z',femme?'#d72141':dark,ink,1.7);
-          seam('M-3 -5L4 -5M1 -1L6 -1',femme?'#ff8070':lit);
+          part(open?'M-6 -4L0 -12L4 -12L4 -7L15 -6L18 -3L9 3L2 6L-7 6Z':'M-7 -4L-2 -9L7 -8L9 1L3 6L-6 4Z',femme?'#9e2622':dark,ink,1.7);
+          seam('M-3 -5L4 -5M1 -1L6 -1',femme?'#cc524b':lit,1.3);
         });
       }
       function shield() {
-        part('M-8 -54L13 -64L32 -52L39 -19L34 44L12 59L-9 50L-14 -9Z',ink);
-        part('M-6 -51L12 -60L29 -49L35 -18L30 41L12 54L-5 47L-10 -10Z',mid);
-        paint('M13 -57L28 -47L33 -18L28 40L12 52Z',dark);
-        seam('M-6 -46L-8 -10L-3 44L10 50M31 -21L27 33',lit,2);
-        part('M-6 -36L27 -36L29 -23L-7 -21Z',ink);
-        seam('M-3 -30L24 -31',accent,3.8);
-        paint('M-3 -7L13 2L27 -10L26 2L13 13L-3 5Z',ink);
-        seam('M0 3L12 11L25 0M0 14L12 22L25 11',accent,3);
+        // Cold War rectangular riveted dark-steel ballistic shield with viewport & single weathered matte dry-blood red horizontal stripe
+        part('M-10 -58L28 -61L35 -54L36 46L29 55L-9 57L-14 48L-14 -50Z',ink);
+        part('M-8 -55L26 -58L32 -52L33 44L27 52L-7 54L-11 46L-11 -48Z',mid);
+        paint('M9 -56L26 -57L32 -51L32 44L26 51L9 52Z',dark);
+        seam('M-8 -51L-9 48M27 -53L28 45',edge,1.7);
+        // Rivets around rim
+        for(const [rx,ry] of [[-5,-49],[24,-51],[-5,46],[24,45]])dot(rx,ry,1.7,edge);
+        // Recessed reinforced viewport slit
+        part('M-3 -39L26 -40L27 -27L-3 -26Z',ink);
+        seam('M-2 -38L25 -39',lit,1.4);
+        // Single weathered matte dry-blood dark red horizontal stripe
+        part('M-10 -12L33 -14L33 4L-10 6Z','#9e2622',ink,1.2);
+        paint('M-8 -10L12 -11L12 3L-8 4Z','#b62d28');
       }
       function dagger(){
-        part('M-10 -3L8 -4L11 -11L14 -6Q34 -1 51 -12Q37 8 12 6L9 10L8 2L-9 3Z',steel);
-        paint('M13 -4Q35 0 48 -10L31 1L12 2Z',mid);
-        seam('M11 5Q36 5 48 -9',chalk,1.75);
-        seam('M13 -2L26 0',accent,2);
+        // Classic matte dark-steel straight military trench dagger
+        part('M-10 -3L7 -4L10 -10L13 -4L46 -5L49 -1L44 4L13 4L10 9L7 3L-9 3Z',steel);
+        paint('M13 -3L45 -4L47 -1L13 0Z',chalk);
+        seam('M12 1L43 1',ink,1.3);
+        part('M-10 -3L8 -4L8 3L-10 3Z',dark,ink,1.5);
       }
       function device() {
         if(p.prop==='can'){
-          part('M-6 -15L6 -15L8 -4L5 7L-6 7L-9 -5Z',mid);
-          seam('M-6 -8L5 -8M1 -16L9 -17',edge,3);
+          part('M-7 -15L7 -15L8 -3L6 8L-7 8L-9 -4Z',mid);
+          seam('M-6 -7L6 -7M1 -16L9 -17',edge,2.2);
         } else if(p.prop==='relay'){
           part('M-10 -13L7 -13L8 5L-8 5Z',dark);
-          seam('M5 -12L5 -23M-6 -9L3 -9',accent,2.7);
+          seam('M5 -12L5 -24M-6 -8L3 -8',steel,2.2);
         } else {
-          dot(0,-5,13,ink);dot(0,-5,10,lit);dot(0,-5,8,dark);
-          dot(0,-5,5,'#ff4b20');dot(0,-6,2,edge);
+          dot(0,-5,12,ink);dot(0,-5,9.5,lit);dot(0,-5,7.5,dark);
+          dot(0,-5,3.5,'#b62d28');
         }
       }
-      const barrel=chief?37:brute?56:scout?103:punk?78:rogue||k==='ray'?38:17;
+      const barrel=chief?38:brute?54:scout?104:punk?78:rogue||k==='ray'?38:17;
       function weapon(){
         if(rogue&&k!=='hunt'&&k!=='blink'){dagger();return;}
         if(femme&&k!=='ray')return;
@@ -2237,38 +2270,36 @@
           part('M-27 -18L-18 -16L-6 -14L45 -15L48 -7L10 -3L1 -6L-13 -8L-27 -2Z',dark);
           paint('M-26 -15L-8 -12L-25 -8Z',lit);
           part('M12 -7L24 -7L27 9L15 11Z',mid);
-          seam('M-3 -11L42 -12',lit,3.3);
+          seam('M-3 -11L42 -12',lit,2.8);
           if(scout){
             part('M38 -14L96 -14L96 -9L38 -8Z',dark);
-            part('M88 -17L103 -17L103 -7L87 -7Z',ink);
+            part('M88 -16L104 -16L104 -7L87 -7Z',ink);
             part('M0 -27L10 -26L13 -24L26 -24L32 -28L40 -28L40 -16L32 -16L27 -19L8 -19L1 -18Z',dark);
-            seam('M1 -25L8 -24M32 -26L39 -26M48 -14L86 -14',edge,1.9);
-            seam('M39 -25L39 -19M91 -14L91 -9',accent,2.3);
+            seam('M1 -25L8 -24M32 -26L39 -26M48 -14L86 -14',edge,1.6);
           }else if(punk){
             part('M34 -17L78 -17L78 -10L70 -10L70 -4L36 -4Z',mid);
-            seam('M38 -15L75 -15',steel,2.7);
-            seam('M40 -8L68 -8',ink,2.5);
+            seam('M38 -15L75 -15',edge,2.2);
+            seam('M40 -8L68 -8',ink,2.4);
             at([-11*(p.pump||0),0],0,()=>{
-              part('M26 -11L51 -11L50 -1L25 0Z','#823622');
-              seam('M31 -9L31 -2M36 -9L36 -2M41 -9L41 -2M46 -9L46 -2',accent,2.3);
+              part('M26 -11L51 -11L50 -1L25 0Z','#45372e');
+              seam('M31 -9L31 -2M36 -9L36 -2M41 -9L41 -2M46 -9L46 -2',ink,2);
             });
           }else{
-            part('M38 -16L55 -15L55 -8L38 -7Z',ink);
-            seam('M30 -11L46 -11',accent,2.7);
+            part('M38 -16L54 -15L54 -8L38 -7Z',ink);
+            seam('M30 -11L46 -11',steel,2.3);
           }
         }else{
           part('M-8 -16L28 -16L33 -14L38 -14L38 -7L22 -7L17 -4L-3 -5Z',mid);
-          seam('M-6 -14L28 -14',steel,2);seam('M3 -10L16 -10',ink,2);
-          seam('M22 -13L26 -13',accent,2.5);
+          seam('M-6 -14L28 -14',edge,1.8);seam('M3 -10L16 -10',ink,2);
         }
         if(p.flash>.07){
           at([barrel,-12],0,()=>{
-            paint('M-1 0L13 -17L12 -6L43 0L14 4L20 14L6 8Z','#ff8d2e');
-            paint('M0 0L14 -4L28 0L9 4Z',chalk);
+            paint('M-1 0L12 -15L11 -5L38 0L13 4L18 12L5 7Z','#c89b4f');
+            paint('M0 0L13 -4L24 0L8 3Z',chalk);
           },p.flash,p.flash);
         }
       }
-      const shoulders=plus(p.hip,rotate([0,-47],p.pitch));
+      const shoulders=plus(p.hip,rotate([0,-54],p.pitch));
       const far=plus(shoulders,[12,2]), near=plus(shoulders,[-13,1]);
       const hand=plus(shoulders,p.hand);
       const support=longGun ? plus(hand,rotate([scout?37:32-11*(p.pump||0),-4],p.angle)) : plus(shoulders,p.off);
@@ -2276,76 +2307,62 @@
       ctx.save();
       ctx.lineCap='round';ctx.lineJoin='round';
       ctx.translate(x,floor+h*p.lift);ctx.scale(unit*direction,unit);
-      dot(0,0,58,'#07091178',5);dot(0,0,42,'#050913aa',3);
-      ctx.translate(0,-p.lift*h/unit-92);ctx.rotate(rad*p.roll);ctx.translate(0,92);
-      // Edge light reflected by the wet pier. Equipment follows the rig in local coordinates.
-      for(let j=0;j<3;j++)dot(-9+6*j,4+j*3,26-j*6,accent+'30',.9);
+      // Grounded dark ink contact shadow (no neon reflection dots)
+      dot(0,0,54,'#05070a90',4.8);dot(0,0,38,'#030508c0',2.8);
+      ctx.translate(0,-p.lift*h/unit-102);ctx.rotate(rad*p.roll);ctx.translate(0,102);
       tails();
-      if(scout||rogue)at(shoulders,p.pitch*.25+p.flex*2,()=>{
-        part('M-7 -10Q-35 -3 -48 -12L-69 -11L-57 -7L-73 -2Q-52 -3 -38 3L-12 7Z',scout?'#d1b790':'#8f1426');
-        seam('M-62 -9Q-52 -12 -38 -6L-16 -4',scout?chalk:'#ff563e',1.6);
+      if(scout||rogue)at(shoulders,p.pitch*.25+p.flex*1.6,()=>{
+        part('M-7 -10Q-32 -3 -44 -11L-62 -10L-52 -6L-66 -2Q-47 -3 -35 3L-11 7Z',scout?'#8b877e':'#8a2420');
+        seam('M-56 -9Q-47 -11 -35 -6L-15 -4',scout?edge:'#b83832',1.5);
       });
       leg(false);leg(true);
       if(punk)at(shoulders,p.pitch,()=>{
-        part('M-15 -4L-34 -6L-41 4L-42 36L-21 42L-13 22Z','#4f281d');
-        for(let j=0;j<3;j++)at([-35+j*3,8+j*9],-12,()=>{
-          part('M-5 -4H11V4H-5Z','#c34a1f');seam('M-4 -3H9','#ffbb43',2);
-        });
-        seam('M-36 1Q-26 -26 -17 -11L-16 11',edge,2);
+        // Grounded dark charcoal tactical demolition pack (no bright orange cylinders)
+        part('M-15 -4L-32 -6L-38 4L-39 34L-20 40L-13 21Z',dark);
+        part('M-34 5L-21 7L-21 31L-35 29Z',mid,ink,1.4);
+        seam('M-34 15L-21 16M-34 23L-21 24',steel,1.5);
+        seam('M-33 1Q-24 -22 -16 -9L-15 11',edge,1.4);
       });
       limbArm(false,far,support);
       if(rogue)at(support,12+p.blade,dagger,.78,.78);
       if(femme&&p.prop==='screen'){
+        // Vintage dark-iron military field radio / jammer box (no glowing pink tablet)
         at(support,-14,()=>{
-          part('M-14 -21L13 -21L14 3L-14 3Z',ink);
-          part('M-11 -18L10 -18L11 0L-11 0Z','#442454','#f48df4',1.3);
-          seam('M-7 -11L-1 -11L1 -14L4 -8L7 -10','#ffd2ee');
+          part('M-12 -19L12 -19L13 5L-12 5Z',dark);
+          part('M-9 -15L9 -15L9 -4L-9 -4Z','#1f252c',steel,1.2);
+          seam('M8 -19L11 -34',steel,1.7);
+          seam('M-6 -9L-2 -9L0 -12L3 -7L6 -9',edge,1.3);
+          dot(-5,1,2,steel);dot(4,1,2,steel);
         });
       }
       glove(support,k==='jam'?-21:0,p.open||k==='escort');
-      at(p.hip,p.pitch,torso,brute ? 1.23 : punk ? 1.1 : femme ? .84 : 1,1);
-      const neck=plus(shoulders,rotate([3,-10],p.pitch));
-      at(neck,p.head+p.pitch*.25,face);
+      at(p.hip,p.pitch,torso,brute ? 1.2 : punk ? 1.07 : femme ? .84 : .98,1);
+      const neck=plus(shoulders,rotate([3,-9],p.pitch));
+      const headScale=brute?.82:.77;
+      at(neck,p.head+p.pitch*.25,face,headScale,headScale);
       if(scout||rogue){
         at(neck,p.pitch*.34,()=>{
-          part('M-22 -6L-5 -2L16 -5L14 5L4 10L-18 5Z',scout?'#f0d5ab':'#8c1a2b');
-          seam('M-16 -2L2 4L12 1',scout?'#917155':'#441527',2);
+          part('M-20 -5L-4 -1L15 -4L13 5L4 9L-17 5Z',scout?'#969186':'#962622');
+          seam('M-14 -1L2 4L11 1',scout?'#5c5952':'#571614',1.8);
         });
       }
       if(scout)at(neck,p.head+p.pitch*.25,()=>{
-        dot(-8,-16,6,ink);dot(-8,-16,3,accent);
-        seam('M-9 -15Q-4 -3 14 -7',ink,2.4);dot(13,-7,1.6,edge);
-      });
-      if(rogue||brute)at(neck,p.head+p.pitch*.25,()=>{
-        const pulse=.4+.22*Math.sin(clock*.004);
-        ctx.globalAlpha*=pulse;ctx.shadowBlur=11;ctx.shadowColor='#ff2116';
-        seam(brute?'M-7 -25L22 -29':'M14 -20L36 -20','#ff3818',3);
-      });
-      if(femme)at(shoulders,p.pitch,()=>{
-        seam('M-19 -3Q-23 21 9 16M-20 -2Q-22 15 9 12','#f7c170',1.7);
-        part('M-24 -6L-9 -7L-6 -3L-23 1Z',edge);
-        dot(8,14,3,edge);dot(8,14,1.7,accent);
-      });
-      if(chief)at(p.hip,p.pitch,()=>{
-        part('M-26 -8H-5L-6 9L-24 11Z',dark);
-        for(let i=0;i<3;i++)at([-21+i*6,0],5,()=>{
-          part('M-2 -7H2V6H-2Z','#903625',ink,1);seam('M-2 -6H2',edge,3);
-        });
-      });
+        dot(-8,-16,5,ink);dot(-8,-16,2,steel);
+        seam('M-9 -15Q-4 -4 12 -7',ink,2);
+      },headScale,headScale);
       if(brute)at(support,p.shield,shield);
       if(!p.hide)at(hand,p.angle,weapon);
       limbArm(true,near,hand);
       if(brute||chief||rogue)at(near,p.pitch*.5,()=>{
         part('M-11 -7L2 -12L13 -4L7 8L-11 5Z',mid);
-        seam('M-11 -7L2 -11L10 -6',brute?steel:edge,1.6);
-        seam('M-7 -3L0 2L7 -3',accent,2.3);
-        if(brute)seam('M-7 3L0 8L7 3','#ff8c48',2);
+        seam('M-11 -7L2 -11L10 -6',edge,1.6);
+        if(brute){dot(-4,-2,1.4,edge);dot(5,-1,1.4,edge);}
       });
       if(p.hide&&p.prop&&!p.open)at(hand,p.angle,device);
       glove(hand,p.angle,p.open);
       ctx.restore();
       return {x:x+direction*unit*gripEnd[0],y:floor+gripEnd[1]*unit,
-        center:{x:x+direction*unit*shoulders[0],y:floor+(shoulders[1]+24)*unit},r:point.r,h};
+        center:{x:x+direction*unit*shoulders[0],y:floor+(shoulders[1]+26)*unit},r:point.r,h};
     }
     return {draw,pose};
   })();
@@ -2366,75 +2383,71 @@
     };
     let salt=41;
     function noise(){salt=(salt*16807)%2147483647;return salt/2147483647;}
-    box(0,0,w,h,grad(0,h,[[0,'#050a1100'],[.42,'#13202a00'],[.74,'#7c938d25'],[1,'#0a131b']]));
+    box(0,0,w,h,grad(0,h,[[0,'#080a0d00'],[.46,'#0d101400'],[.74,'#181c2238'],[1,'#090b0e']]));
+    // Subtle dark-charcoal ground depth without teal/orange spotlights.
     for(const side of [1,-1]){
       const x=w*(side===1 ? .22 : .78);
-      const glow=ctx.createRadialGradient(x,h*.56,4,x,h*.56,w*.34);
-      glow.addColorStop(0,side===1?'#75c7c756':'#de714b59');glow.addColorStop(1,'#12111600');
+      const glow=ctx.createRadialGradient(x,h*.56,4,x,h*.56,w*.32);
+      glow.addColorStop(0,side===1?'rgba(205,214,210,.06)':'rgba(196,120,112,.06)');glow.addColorStop(1,'rgba(10,12,15,0)');
       box(0,0,w,h,glow);
     }
-    // Moorings, sagging lines and sodium lamps sit behind the agents.
+    // Weathered iron bollards and sagging mooring lines behind the agents.
     const unit=Math.min(w/1280,h/265);
     for(let i=0;i<=9;i++){
       const x=(i+.08)*w/9.16, next=x+w/9.16;
-      const high=surface-(26+4*Math.cos(i))*unit;
+      const high=surface-(24+3*Math.cos(i))*unit;
       if(i<9&&i!==4){
         ctx.beginPath();ctx.moveTo(x,high+3);ctx.quadraticCurveTo((x+next)/2,surface+2,next,high+5);
-        ctx.strokeStyle='#0a171bdf';ctx.lineWidth=2*unit;ctx.stroke();
+        ctx.strokeStyle='rgba(8,10,13,.86)';ctx.lineWidth=1.8*unit;ctx.stroke();
       }
-      box(x-4*unit,high,8*unit,surface-high,'#10191a');
-      box(x-6*unit,high-3*unit,12*unit,5*unit,'#080f12');
-      box(x-5*unit,high-3*unit,10*unit,1.2*unit,'#ffe1ad99');
-      if(i===1||i===4||i===5||i===8){
-        const tint=i<5?'#51dfd4':'#ff7546';
-        box(x-3*unit,high-7*unit,6*unit,5*unit,tint);
-        const glint=ctx.createRadialGradient(x,high-5,0,x,high-5,26*unit);
-        glint.addColorStop(0,tint+'ed');glint.addColorStop(1,tint+'00');
-        box(x-26*unit,high-32*unit,52*unit,56*unit,glint);
+      box(x-3.5*unit,high,7*unit,surface-high,'#101317');
+      box(x-5.5*unit,high-3*unit,11*unit,4.5*unit,'#0a0c0f');
+      box(x-4.5*unit,high-3*unit,9*unit,1.1*unit,'rgba(244,238,226,.22)');
+      if(i===1||i===8){
+        const tint=i<5?'rgba(220,226,222,.55)':'rgba(200,55,48,.78)';
+        box(x-2*unit,high-5.5*unit,4*unit,3.5*unit,tint);
+        const glint=ctx.createRadialGradient(x,high-4,0,x,high-4,16*unit);
+        glint.addColorStop(0,i<5?'rgba(220,226,222,.2)':'rgba(200,55,48,.32)');glint.addColorStop(1,'rgba(0,0,0,0)');
+        box(x-16*unit,high-20*unit,32*unit,34*unit,glint);
       }
     }
-    box(0,surface,w,h-surface,grad(surface,h,[[0,'#232e33'],[.2,'#43474a'],[.64,'#18242f'],[1,'#0a1219']]));
-    line(0,surface,w,surface,'#e2d0a773',1.6);
+    box(0,surface,w,h-surface,grad(surface,h,[[0,'#171b20'],[.22,'#1e2329'],[.66,'#101318'],[1,'#090b0e']]));
+    line(0,surface,w,surface,'rgba(244,238,226,.22)',1.3);
     for(let i=-11;i<=11;i++){
       const dx=i*w/17;
-      line(w/2+dx,surface,w/2+dx*1.6,h,'#050d16b0',1.6);
-      line(w/2+dx+1,surface,w/2+dx*1.6+1,h,'#a5c3b642');
+      line(w/2+dx,surface,w/2+dx*1.6,h,'rgba(5,7,9,.72)',1.4);
+      line(w/2+dx+1,surface,w/2+dx*1.6+1,h,'rgba(244,238,226,.06)');
     }
     for(const y of [.78,.84,.94]){
-      line(0,y*h,w,y*h,'#040b11bc',2);
-      line(0,y*h+1.5,w,y*h+1.5,'#d7e6cd31');
+      line(0,y*h,w,y*h,'rgba(5,7,9,.72)',1.6);
+      line(0,y*h+1.4,w,y*h+1.4,'rgba(244,238,226,.06)');
     }
     for(let i=0;i<w;i++){
       const x=noise()*w,y=surface+noise()*(h-surface);
-      const tint=x<w/2?'#6ccdc4':'#faa984';
-      box(x,y,noise()*31*unit,.5+noise()*1.5,i%4?'#10192441':tint+'28');
-    }
-    for(let i=0;i<52;i++){
-      const x=i*w/51;
-      line(x,surface+2,x-w*.008,surface+6*unit,'#efbc6770',3*unit);
+      box(x,y,noise()*28*unit,.5+noise()*1.3,i%4?'rgba(10,12,16,.28)':'rgba(244,238,226,.05)');
     }
     for(const x of [.1,.23,.45,.55,.77,.90]){
-      const tint=x<.5?'#59cbcd':'#e47a51';
-      for(let i=0;i<45;i++){
-        const d=noise(), v=w*x+(noise()-.5)*unit*38;
-        box(v,surface+d*(h-surface),unit*(3+noise()*18),unit*.9,tint+'42');
+      const tint=x<.5?'rgba(216,224,220,.08)':'rgba(210,192,184,.07)';
+      for(let i=0;i<36;i++){
+        const d=noise(), v=w*x+(noise()-.5)*unit*34;
+        box(v,surface+d*(h-surface),unit*(3+noise()*16),unit*.85,tint);
       }
     }
-    box(0,0,w,h,grad(0,h,[[0,'#02091229'],[.86,'#05131b00'],[1,'#081017bf']]));
+    box(0,0,w,h,grad(0,h,[[0,'rgba(6,8,10,.22)'],[.84,'rgba(6,8,10,0)'],[1,'rgba(8,10,13,.84)']]));
   }
   function weather(ctx,w,h,ms){
     ctx.clearRect(0,0,w,h);
     ctx.lineWidth=1;
     const beacon=w*.438,origin=h*.173;
     const beam=ctx.createLinearGradient(beacon,0,w*.78,0);
-    beam.addColorStop(0,'#ffeac477');beam.addColorStop(1,'#ffedc300');
+    beam.addColorStop(0,'rgba(244,238,226,.16)');beam.addColorStop(1,'rgba(244,238,226,0)');
     const y=(.12+.13*Math.sin(ms*.00041))*h;
     ctx.beginPath();ctx.moveTo(beacon,origin);ctx.lineTo(w*.78,y-h*.095);ctx.lineTo(w*.78,y+h*.13);
     ctx.fillStyle=beam;ctx.fill();
-    ctx.fillStyle='#14232c';ctx.fillRect(beacon-3,origin,4,h*.263);
+    ctx.fillStyle='#101317';ctx.fillRect(beacon-3,origin,4,h*.263);
     ctx.fillRect(beacon-8,origin-4,10,7);
-    ctx.save();ctx.shadowColor='#ffd88a';ctx.shadowBlur=11;
-    ctx.fillStyle='#ffefc2';ctx.fillRect(beacon-1,origin-3,3,6);ctx.restore();
+    ctx.save();ctx.shadowColor='#c83730';ctx.shadowBlur=9;
+    ctx.fillStyle='#e0564d';ctx.fillRect(beacon-1,origin-3,3,5);ctx.restore();
     ctx.beginPath();
     for(let i=0;i<Math.floor(w*.105);i++){
       const speed=.15+(i%9)*.025;
@@ -2442,12 +2455,12 @@
       const y=(i*97.331+ms*speed)%h;
       const len=4+i%11;ctx.moveTo(x,y);ctx.lineTo(x-3,y+len);
     }
-    ctx.strokeStyle='#e1f7ff24';ctx.stroke();
+    ctx.strokeStyle='rgba(244,238,226,.12)';ctx.stroke();
     for(let i=0;i<21;i++){
       const x=w*((i*23.89)%1),y=h*(.79+((i*13.13)%1)*.2);
       const f=(ms*.00087+i*.41)%1;
       ctx.beginPath();ctx.ellipse(x,y,1+f*13,1+f*1.6,0,0,tau);
-      ctx.strokeStyle='rgba(211,231,233,'+(.24*(1-f))+')';ctx.stroke();
+      ctx.strokeStyle='rgba(244,238,226,'+(.16*(1-f))+')';ctx.stroke();
     }
   }
   function fieldPoint(side,pos,width,height) {
@@ -2512,10 +2525,10 @@
       paintDevice(ctx,b,board.devices[b.key],clock);
       const has=key=>b.el.classList.contains(key);
       if(!busy){
-        if(has('warned'))footmark(ctx,b,'#ff5843',clock,'alarm');
-        if(has('selected')||has('swap-source')||(hovered===b.key&&!has('empty')))footmark(ctx,b,'#f7c466',clock,'select');
-        if(has('protect-preview')||has('protected-active'))footmark(ctx,b,'#71cfff',clock,'guard');
-        if(has('targetable')||has('decryptable'))footmark(ctx,b,'#ffe36f',clock,'target');
+        if(has('warned'))footmark(ctx,b,'#c83730',clock,'alarm');
+        if(has('selected')||has('swap-source')||(hovered===b.key&&!has('empty')))footmark(ctx,b,'#e6dfd1',clock,'select');
+        if(has('protect-preview')||has('protected-active'))footmark(ctx,b,'#6ea0c4',clock,'guard');
+        if(has('targetable')||has('decryptable'))footmark(ctx,b,'#d4a656',clock,'target');
       }
     }
     for(const [id,b] of Object.entries(board.byId)){
@@ -2530,9 +2543,9 @@
         }
       }
       actors.draw(ctx,id,p,'',0,clock);
-      if(!busy&&b.el.classList.contains('selected')&&!b.el.classList.contains('warned'))marker(ctx,p,'#ffd676',clock);
+      if(!busy&&b.el.classList.contains('selected')&&!b.el.classList.contains('warned'))marker(ctx,p,'#f4eee2',clock);
       if(!busy&&(b.el.classList.contains('targetable')||b.el.classList.contains('decryptable'))){
-        ctx.save();ctx.translate(b.x,b.y);ctx.strokeStyle='#ffedb6';ctx.lineWidth=2;
+        ctx.save();ctx.translate(b.x,b.y);ctx.strokeStyle='#f4eee2';ctx.lineWidth=1.8;
         const r=b.h*.115;
         ctx.beginPath();ctx.arc(0,0,r,0,tau);
         for(let i=0;i<4;i++){ctx.rotate(Math.PI*.5);ctx.moveTo(r*.45,0);ctx.lineTo(r*1.45,0);}
@@ -2643,10 +2656,10 @@
           const a=t*4+j*tau/6;
           ring(0,0,s*(k==='veil'?1.1:.94),tone,3,a,a+.84);
         }
-        if(k==='veil') sight(0,0,s*.65,'#cafeff');
+        if(k==='veil') sight(0,0,s*.65,'#c8d8e4');
         else {
           ctx.beginPath();ctx.ellipse(0,0,s*.8,s*.42,0,0,tau);ctx.stroke();
-          ring(0,0,s*.25,'#d9fcff',3);flare(0,0,s*.25,tone);
+          ring(0,0,s*.25,'#d4e0e8',2.5);flare(0,0,s*.25,tone);
         }
       } else if(k==='curtain'){
         ctx.globalAlpha *= .8;
@@ -2655,7 +2668,7 @@
           const top=-s*(1-.17*Math.abs(i));
           const h=(s-top)*clamp(t*6-.25*Math.abs(i));
           line([[v,top],[v,top+h]],tone,6);
-          line([[v+3,top],[v+3,top+h]],'#eee2ff',1);
+          line([[v+3,top],[v+3,top+h]],'#ddd5c5',1);
         }
         ring(0,0,s*1.26,tone,2,.05,-.05+tau);
       } else if(k==='bastion'){
@@ -2666,7 +2679,7 @@
       } else {
         const path=[[0,-1],[.87,-.65],[.75,.34],[0,1.09],[-.75,.34],[-.87,-.65],[0,-1]];
         line(path.map(([a,b])=>[a*s,b*s]),tone,3,tone+'45');
-        line([[-s*.43,0],[-s*.09,s*.34],[s*.46,-s*.33]],'#e4faff',4);
+        line([[-s*.43,0],[-s*.09,s*.34],[s*.46,-s*.33]],'#e6dfd1',3.5);
       }
       ctx.restore();
     }
@@ -2680,11 +2693,11 @@
         ctx.save();ctx.translate(x,y);ctx.rotate(p*tau*1.65);
         const d=Math.max(4,r*.15);
         if(k==='repair'||k==='wire'){
-          line([[-d*.67,-d],[d*.67,-d],[d*.67,d],[-d*.67,d]],'#e7e1cb',1.5,'#1a283b');
-          line([[-d*.6,-d*.4],[d*.6,-d*.4]],k==='wire'?'#5ef2de':'#ffb573',2.5);
+          line([[-d*.67,-d],[d*.67,-d],[d*.67,d],[-d*.67,d]],'#d8d0c0',1.5,'#191e25');
+          line([[-d*.6,-d*.4],[d*.6,-d*.4]],k==='wire'?'#8ab8a8':'#c89b4f',2.2);
         }else{
-          ring(0,0,d*.75,'#090e19',d*.63);
-          ring(0,0,d*.46,'#ff4739',d*.45);
+          ring(0,0,d*.75,'#0b0d10',d*.63);
+          ring(0,0,d*.46,'#be332c',d*.45);
         }
         ctx.restore();
       }
@@ -2696,21 +2709,21 @@
         ctx.scale(k==='curtain'?-1:1,1);
         for(let j=-1;j<=1;j++){
           const x=j*r*.54, y=r*(1.08-lift*(1.06-.16*Math.abs(j)));
-          line([[x-r*.27,r*1.22],[x-r*.27,y],[x+r*.25,y],[x+r*.25,r*1.22]],'#e4bc76',2,'#152233ec');
-          line([[x-r*.23,y+3],[x+r*.19,y+3]],'#fff5c4',2);
-          if(j===0){line([[-r*.18,y+r*.48],[r*.18,y+r*.48]],'#69ffd7',4);line([[0,y+r*.3],[0,y+r*.66]],'#69ffd7',4);}
+          line([[x-r*.27,r*1.22],[x-r*.27,y],[x+r*.25,y],[x+r*.25,r*1.22]],'#9ba2a8',2,'#171b21ec');
+          line([[x-r*.23,y+3],[x+r*.19,y+3]],'#ddd5c5',2);
+          if(j===0){line([[-r*.18,y+r*.48],[r*.18,y+r*.48]],'#8ab8a8',3.5);line([[0,y+r*.3],[0,y+r*.66]],'#8ab8a8',3.5);}
         }
-        spark(r*(u*1.5-.75),r*.23,r*.52,'#ffd571',u);
+        spark(r*(u*1.5-.75),r*.23,r*.52,'#c89b4f',u);
       }else if(k==='wire'||k==='jam'){
         for(let i=0;i<4;i++){
           const radius=r*((u+i*.25)%1)*1.46;
           if(k==='wire') {ring(0,0,radius,tone,3,-.85,.85);ring(0,0,radius,tone,3,Math.PI-.85,Math.PI+.85);}
-          else ring(0,0,radius,'#ff91c4',1.7);
+          else ring(0,0,radius,'#9f8bb8',1.7);
         }
-        if(k==='wire') {line([[0,0],[0,r*.64]],'#fff9e0',4);flare(0,0,r*.25,tone);}
+        if(k==='wire') {line([[0,0],[0,r*.64]],'#e6dfd1',3.5);flare(0,0,r*.25,tone);}
         else for(let i=0;i<14;i++){
           const yy=r*Math.sin(i*6.8+u*5),xx=Math.cos(i*4+u*14)*r*.74;
-          line([[xx-r*.65,yy],[xx+r*.65,yy]],i%2?tone:'#ff617b',i%3+1);
+          line([[xx-r*.65,yy],[xx+r*.65,yy]],i%2?tone:'#c85a53',i%3+1);
         }
       } else {
         ctx.rotate(u*.65);
@@ -2718,8 +2731,8 @@
           ctx.rotate(tau/8);line([[0,r*.48],[0,r*.76]],tone,4);
         }
         ring(0,0,r*.51,'#101418',9);ring(0,0,r*.52,tone,3);
-        flare(0,0,r*.43,'#ff4729'); ring(0,0,r*(.6+u*.54),tone,2);
-        if(k==='trip') line([[-r*1.52,0],[r*1.52,0]],'#ff5648',2);
+        flare(0,0,r*.43,'#c83730'); ring(0,0,r*(.6+u*.54),tone,2);
+        if(k==='trip') line([[-r*1.52,0],[r*1.52,0]],'#be332c',1.8);
       }
       ctx.restore();
     }
@@ -2737,12 +2750,12 @@
       }
       {
         if(k==='hunt'&&t<.68){
-          sight(b.x,b.y,r*(.92-.48*aim),'#ff371f');
-          line([[a.x,a.y],[b.x,b.y]],'#fa3c34aa',1.8);
+          sight(b.x,b.y,r*(.92-.48*aim),'#c83730');
+          line([[a.x,a.y],[b.x,b.y]],'#c83730aa',1.6);
         }
         if(k==='blink'&&hit<.75)for(let j=0;j<4;j++){
           const x=b.x-dir*r*(1-flight)*2;
-          line([[x-dir*r*.84,b.y+r*(j*.3-.38)],[x,b.y+r*(j*.2-.31)]],'#f48356',2);
+          line([[x-dir*r*.84,b.y+r*(j*.3-.38)],[x,b.y+r*(j*.2-.31)]],'#c89b4f',2);
         }
         const spread=['scatter','breach','ram','blink'].includes(k),wave=k==='shock',laser=k==='ray';
         const n=spread?7:k==='burst'?3:k==='salvo'?5:k==='counter'?2:1;
@@ -2757,9 +2770,9 @@
           const start=point(trail),end=point(f);
           const grad=ctx.createLinearGradient(...start,...end);
           grad.addColorStop(0,tone+'00');grad.addColorStop(1,tone);
-          line([start,point((trail+f)/2),end],grad,weight+5);
-          line([start,point((trail+f)/2),end],'#fffaca',weight*.72);
-          flare(...end,wave?19:10,tone);
+          line([start,point((trail+f)/2),end],grad,weight+4);
+          line([start,point((trail+f)/2),end],'#f0e8d5',weight*.68);
+          flare(...end,wave?17:9,tone);
         }
         if(k==='salvo' && t>.14 && t<.54) {
           ctx.save();
@@ -2774,13 +2787,13 @@
         }
         if(laser && t>.44 && t<.69){
           const w=1-Math.abs(t-.565)*8;
-          line([[a.x,a.y],[b.x,b.y]],tone,14*w);line([[a.x,a.y],[b.x,b.y]],'#fffce8',6*w);
+          line([[a.x,a.y],[b.x,b.y]],tone,11*w);line([[a.x,a.y],[b.x,b.y]],'#f0e8d5',4.5*w);
         }
         if(k==='sabot' && hit>0 && hit<.55)
           line([[b.x,b.y],[b.x+dir*hit*r*2,b.y]],tone,4);
         if(wave && hit) {
           ring(b.x,b.y,r*1.65*Math.sqrt(hit),tone,(1-hit)*5);
-          flare(b.x,b.y,r*1.6*(1-hit),'#ff5319');
+          flare(b.x,b.y,r*1.5*(1-hit),'#c87242');
         }
         spark(a.x,a.y,r*.53,tone,progress(t,.06,.4));
       }
@@ -3012,20 +3025,20 @@
     const box=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
     const pulse=Math.sin(clock*.006)>.12;
     if(device.hp){
-      // Riveted, layered ballistic plate. Notches are remaining durability.
+      // Riveted matte dark-steel ballistic cover plate. Notches show remaining durability.
       ctx.rotate(.065);
-      box(-22,-48,43,54,'#060d12');box(-19,-45,37,49,'#39424b');
-      box(-18,-42,33,35,'#1d2934');box(-18,-45,35,3,'#d0b26b');
-      for(let i=0;i<3;i++)box(-15,-36+i*10,27,5,i<device.hp?'#e9b65a':'#101721');
-      box(-24,-6,46,7,'#555964');box(-22,-5,43,1,'#e8cb8c');
+      box(-22,-48,43,54,'#0a0c0f');box(-19,-45,37,49,'#31373e');
+      box(-18,-42,33,35,'#191e24');box(-18,-45,35,3,'#8b929a');
+      for(let i=0;i<3;i++)box(-15,-36+i*10,27,5,i<device.hp?'#d4ccb9':'#11151a');
+      box(-24,-6,46,7,'#474d56');box(-22,-5,43,1,'#b8b1a3');
     }
     if(device.mine){
-      box(-19,-8,39,12,'#040910');box(-16,-10,33,8,'#66707a');box(-13,-13,27,8,'#21181d');
-      ctx.shadowBlur=10;ctx.shadowColor='#ff4023';box(-6,-12,12,4,pulse?'#fff5b2':'#ff3e24');
+      box(-19,-8,39,12,'#07090c');box(-16,-10,33,8,'#545b63');box(-13,-13,27,8,'#1b1d22');
+      ctx.shadowBlur=4;ctx.shadowColor='#be332c';box(-5,-12,10,3,pulse?'#e6dfd1':'#b62d28');
     }
     if(device.wire){
-      box(-26,-19,10,21,'#13242d');box(-24,-32,2,17,'#9badb7');box(-24,-16,6,6,'#ba90ff');
-      ctx.strokeStyle='#daa5ff';ctx.lineWidth=1.6;
+      box(-26,-19,10,21,'#161b21');box(-24,-32,2,17,'#7d858d');box(-24,-16,6,6,'#8e7ca6');
+      ctx.strokeStyle='#9f8bb8';ctx.lineWidth=1.5;
       for(const r of [7,12,17]){ctx.beginPath();ctx.arc(-23,-30,r,3.74,5.73);ctx.stroke();}
     }
     ctx.restore();
@@ -3037,13 +3050,13 @@
     for(let i=0;i<14;i++){
       const a=(i*2.4)%Math.PI,d=r*(.4+(i%6)*.39)*Math.sqrt(u);
       ctx.save();ctx.translate(Math.cos(a)*d,-Math.sin(a)*d+r*.41*u*u);ctx.rotate(a+u*8);
-      ctx.fillStyle=['#ff7b24','#ffe29b','#ff4727','#28232b'][i%4];
+      ctx.fillStyle=['#c87242','#e6dfd1','#be332c','#23262c'][i%4];
       ctx.fillRect(-4,-9,8,16);ctx.restore();
     }
-    const g=ctx.createRadialGradient(0,0,0,0,0,r*1.7);
-    g.addColorStop(0,'#fffde1');g.addColorStop(.25,'#ff9735db');g.addColorStop(1,'#ff340000');
+    const g=ctx.createRadialGradient(0,0,0,0,0,r*1.6);
+    g.addColorStop(0,'#f4eee2');g.addColorStop(.25,'#c87a42c8');g.addColorStop(1,'#be332c00');
     ctx.fillStyle=g;ctx.fillRect(-r*2,-r*2,r*4,r*4);ctx.restore();
-    paint.tag(b,({end:'到期',field:'旧雷',chain:'连爆',retreat:'后撤'})[e.reason]||'移位触雷','#ffb054',Math.sin(Math.PI*t),b.h*.29,17);
+    paint.tag(b,({end:'到期',field:'旧雷',chain:'连爆',retreat:'后撤'})[e.reason]||'移位触雷','#d4a656',Math.sin(Math.PI*t),b.h*.29,17);
   }
   function swapAndRender(){
     const before=positions();
@@ -3501,71 +3514,146 @@
   rain.width=1600; rain.height=900;
   const rainCtx=rain.getContext('2d');
   let rainFrame=0, rainTime=0;
-  // Local coordinates of the cover art. The light follows the pier, and the
-  // short puffs of condensation travel independently of the foreground rain.
-  function portLights(ctx,now){
-    ctx.save();
-    ctx.scale(1600/1672,900/941);
-    ctx.globalCompositeOperation='screen';
-    ctx.save();
-    ctx.translate(674,215);
-    ctx.rotate(-.22+Math.sin(now*.00046)*.23);
-    const beam=ctx.createLinearGradient(0,0,264,0);
-    beam.addColorStop(0,'#ffdea759');
-    beam.addColorStop(1,'#ffe7bc00');
-    ctx.fillStyle=beam;
-    for(let i=0;i<4;i++){
-      const edge=15+9*i;
-      ctx.globalAlpha=.42;
-      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(264,-edge);ctx.lineTo(264,edge);ctx.fill();
-    }
-    ctx.restore();
-    function halo(x,y,r,tint,opacity){
-      const light=ctx.createRadialGradient(x,y,0,x,y,r);
-      light.addColorStop(0,tint);light.addColorStop(1,'transparent');
-      ctx.globalAlpha=opacity;ctx.fillStyle=light;ctx.fillRect(x-r,y-r,r*2,r*2);
-    }
-    halo(636,464,20,'#ff5b23',.12+.78*Math.pow(Math.max(0,Math.cos(now*.003)),9));
-    halo(190,130,85,'#93fffc',.13+.09*Math.sin(now*.002));
-    for(const [x,y,dir,period,offset] of [[1170,292,1,4400,0],[1510,190,1,4900,1200],[727,431,-1,3800,2600]]){
-      const age=(now+offset)%period;
-      if(age>1800)continue;
-      for(let j=0;j<6;j++){
-        const p=(age-j*92)/1300;
-        if(p<0||p>1)continue;
-        const dx=dir*(5+82*p)-26*p*p;
-        const dy=-42*p*p+Math.sin(p*7+j*3)*8*p;
-        halo(x+dx,y+dy,6+36*p,'#bfdce5',.065*Math.sin(p*Math.PI));
-      }
-    }
-    ctx.restore();
-  }
+  // Restrained harbor ambience aligned with the rough-brush watchtower scene:
+  // drifting mist, searchlight beam dust/breathing, chimney smoke, water shimmer, ripples, and 3-layer slanted rain.
   function rainLoop(now) {
     rainFrame=requestAnimationFrame(rainLoop);
-    if (now-rainTime<32) return;
+    if (now-rainTime<30) return;
     rainTime=now;
-    const ctx=rainCtx;
+    const ctx=rainCtx, t=now*.001;
     ctx.clearRect(0,0,1600,900);
-    portLights(ctx,now);
-    ctx.globalAlpha=.53;
-    for(let layer=0;layer<2;layer++){
-      ctx.strokeStyle=layer?'rgba(201,227,234,.24)':'rgba(174,205,222,.15)';
-      ctx.lineWidth=layer?1.45:.95;
+
+    // 1. Slow drifting harbor fog bands across midground & crane base
+    ctx.save();
+    for(let i=0;i<7;i++){
+      const span=1780, speed=11+i*2.6;
+      const x=((i*271+t*speed)%span)-180;
+      const y=470+(i*37)%185+Math.sin(t*.28+i*1.7)*10;
+      const rx=210+(i%3)*75, ry=46+(i%2)*22;
+      const alpha=(.028+(i%3)*.012)*Math.min(1,Math.max(0,(x-180)/420));
+      if(alpha<=.002)continue;
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.scale(1,ry/rx);
+      const g=ctx.createRadialGradient(0,0,0,0,0,rx);
+      g.addColorStop(0,'rgba(224,220,210,'+alpha.toFixed(4)+')');
+      g.addColorStop(1,'rgba(224,220,210,0)');
+      ctx.fillStyle=g;
+      ctx.beginPath();ctx.arc(0,0,rx,0,tau);ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // 2. Watchtower searchlight breathing + rain/dust illuminated strictly inside the beam cone
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(1344,202);
+    ctx.lineTo(540,655);
+    ctx.lineTo(1065,718);
+    ctx.lineTo(1352,226);
+    ctx.closePath();
+    const beamPulse=.06+.05*Math.sin(t*.85)+.02*Math.sin(t*2.4);
+    const beamGrad=ctx.createLinearGradient(1342,208,760,670);
+    beamGrad.addColorStop(0,'rgba(248,240,224,'+(beamPulse*1.45).toFixed(3)+')');
+    beamGrad.addColorStop(.55,'rgba(235,228,214,'+(beamPulse*.85).toFixed(3)+')');
+    beamGrad.addColorStop(1,'rgba(225,220,210,0)');
+    ctx.globalCompositeOperation='screen';
+    ctx.fillStyle=beamGrad;
+    ctx.fill();
+    ctx.clip();
+    // Luminous rain streaks catching the searchlight
+    ctx.strokeStyle='rgba(250,244,230,.34)';
+    ctx.lineWidth=1.15;
+    ctx.beginPath();
+    for(let i=0;i<30;i++){
+      const fall=now*(1.05+(i%5)*.08);
+      const y=195+((i*137+fall*.62)%540);
+      const x=560+((i*211+1400-((fall*.23)%900))%840);
+      const len=22+(i%14);
+      ctx.moveTo(x,y);ctx.lineTo(x-len*.36,y+len);
+    }
+    ctx.stroke();
+    // Slowly drifting atmospheric mist motes inside the beam
+    for(let i=0;i<18;i++){
+      const p=(t*(.11+(i%4)*.025)+i*.17)%1;
+      const x=1310-p*620+Math.sin(t*.7+i*2.1)*18;
+      const y=225+p*415+Math.cos(t*.5+i*1.4)*14;
+      const r=1.4+(i%3)*1.1;
+      ctx.fillStyle='rgba(250,244,230,'+(.18*Math.sin(p*Math.PI)).toFixed(3)+')';
+      ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fill();
+    }
+    ctx.restore();
+
+    // 3. Far-right industrial chimney smoke drifting quietly upward-right
+    ctx.save();
+    for(let i=0;i<8;i++){
+      const p=(t*.14+i*.125)%1;
+      const sx=1538+(i%2)*28+p*55+Math.sin(t*.6+i)*6;
+      const sy=412-p*115;
+      const r=10+p*34;
+      const a=.075*Math.sin(p*Math.PI);
+      const g=ctx.createRadialGradient(sx,sy,0,sx,sy,r);
+      g.addColorStop(0,'rgba(180,178,172,'+a.toFixed(4)+')');
+      g.addColorStop(1,'rgba(180,178,172,0)');
+      ctx.fillStyle=g;
+      ctx.beginPath();ctx.arc(sx,sy,r,0,tau);ctx.fill();
+    }
+    ctx.restore();
+
+    // 4. Living dark harbor water shimmer & quiet monochrome rain ripples
+    ctx.save();
+    ctx.globalCompositeOperation='screen';
+    for(let i=0;i<14;i++){
+      const wy=658+i*10.5;
+      const drift=Math.sin(t*(1.05+(i%4)*.24)+i*1.7)*(14+(i%3)*8);
+      const wx=825+((i*53)%220)-110+drift;
+      const ww=46+((i*29)%95);
+      const a=.065+.055*Math.sin(t*(1.4+(i%3)*.35)+i*2.1);
+      ctx.fillStyle='rgba(238,232,218,'+a.toFixed(3)+')';
+      ctx.fillRect(wx-ww*.5,wy,ww,1.6+(i%2)*.7);
+    }
+    // Faint crimson beacon reflection pulse on far-right water
+    const bCycle=(t%4.6)/4.6;
+    const bGlow=bCycle<.45?Math.pow(Math.sin(bCycle/.45*Math.PI),2):0;
+    if(bGlow>.04){
+      ctx.fillStyle='rgba(205,52,44,'+(.14*bGlow).toFixed(3)+')';
+      ctx.fillRect(1378,660,28,2);
+      ctx.fillRect(1384,672,16,1.5);
+    }
+    ctx.restore();
+
+    // Quiet raindrop ripples landing on the dark water surface
+    ctx.save();
+    for(let i=0;i<18;i++){
+      const p=(t*(.48+(i%4)*.08)+i*.19)%1;
+      const rx=120+(i*257)%980;
+      const ry=672+(i*61)%190;
+      const rad=3+p*20;
+      ctx.strokeStyle='rgba(220,216,206,'+(.22*(1-p)*(1-p)).toFixed(3)+')';
+      ctx.lineWidth=.9;
       ctx.beginPath();
-      for(let i=0;i<(layer?65:180);i++){
-        const fall=now*(layer?1.38:.79)*(1+(i%7)*.041);
-        const y=(i*239+fall)%966-38;
-        const x=(i*1019+1810-((fall*.29)%1810))%1810-100;
-        const len=layer?27+i%19:13+i%8;
-        ctx.moveTo(x,y);ctx.lineTo(x-len*.29,y+len);
-      }
+      ctx.ellipse(rx,ry,rad,rad*.14,0,0,tau);
       ctx.stroke();
     }
-    for(let i=0;i<16;i++){
-      const t=(now*.0016+i*.27)%1;
+    ctx.restore();
+
+    // 5. Three-layer slanted ink-chalk rain aligned to the painted rain angle (dx/dy ≈ -0.36)
+    const layers=[
+      {n:110,spd:.68,w:.75,len:13,col:'rgba(214,210,200,.13)'},
+      {n:54, spd:1.08,w:1.05,len:23,col:'rgba(232,226,214,.22)'},
+      {n:18, spd:1.52,w:1.45,len:36,col:'rgba(244,238,226,.28)'}
+    ];
+    for(const L of layers){
+      ctx.strokeStyle=L.col;
+      ctx.lineWidth=L.w;
       ctx.beginPath();
-      ctx.strokeStyle='rgba(181,225,222,'+(.38*(1-t))+')';
-      ctx.ellipse(147+i*311%359,712+i*67%78,3+t*18,1+t*2,0,0,tau);
+      for(let i=0;i<L.n;i++){
+        const fall=now*L.spd*(1+(i%7)*.04);
+        const y=(i*239+fall)%970-40;
+        const x=(i*1019+1920-((fall*.36)%1920))%1920-120;
+        const len=L.len+(i%11);
+        ctx.moveTo(x,y);ctx.lineTo(x-len*.36,y+len);
+      }
       ctx.stroke();
     }
     ctx.globalAlpha=1;
@@ -3583,7 +3671,7 @@
   title.addEventListener('pointermove',e=>{
     if(!title.classList.contains('animated-port'))return;
     const box=title.getBoundingClientRect();
-    $('titleArt').style.translate=(.5-(e.clientX-box.left)/box.width)*1.2+'% '+(.5-(e.clientY-box.top)/box.height)*1.4+'%';
+    $('titleArt').style.translate=(.5-(e.clientX-box.left)/box.width)*.65+'% '+(.5-(e.clientY-box.top)/box.height)*.65+'%';
   });
   title.addEventListener('pointerleave',()=>$('titleArt').style.removeProperty('translate'));
 

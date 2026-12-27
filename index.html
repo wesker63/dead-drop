@@ -13,26 +13,35 @@
     <div class="menu-scene">
       <section id="titleScreen" aria-label="主菜单">
         <div id="titleArt" aria-hidden="true">
-          <i class="beacon"></i><i class="scope-light"></i>
+          <i class="beacon"></i>
           <canvas id="titleRain"></canvas>
         </div>
-        <h1 class="sr-only">暗牌交锋 / DEAD DROP</h1>
-        <button id="titleSound" aria-label="音效开关"></button>
+        <button id="titleSound" aria-label="音效开关">音效 · 开</button>
+        <header class="title-mark">
+          <div class="title-eyebrow">
+            <span class="title-cards" aria-hidden="true"><i class="card-back"></i><i class="card-front"></i></span>
+            <span class="title-en">DEAD DROP</span>
+          </div>
+          <h1>暗牌交锋</h1>
+        </header>
         <nav id="mainChoices" aria-label="行动选择">
-          <button id="startAction" class="current"><i data-icon="diamond"></i><b>开始行动</b></button>
-          <button id="startTraining" data-book="training" aria-label="战术演练"><i data-icon="target"></i><b>战术演练</b><span id="recommended">新手推荐</span></button>
-          <button data-book="agents"><i data-icon="folder"></i><b>探员档案</b></button>
-          <button data-book="manual"><i data-icon="book"></i><b>行动手册</b></button>
-          <button data-book="records"><i data-icon="orders"></i><b>行动记录</b></button>
-          <button data-book="settings"><i data-icon="gear"></i><b>系统设置</b></button>
+          <button id="startAction" class="current"><b>开始行动</b></button>
+          <button id="startTraining" data-book="training" aria-label="战术演练"><b>战术演练</b><span id="recommended" hidden>新手推荐</span></button>
+          <button data-book="agents"><b>探员档案</b></button>
+          <button data-book="manual"><b>行动手册</b></button>
+          <button data-book="records"><b>行动记录</b></button>
+          <button data-book="settings"><b>系统设置</b></button>
         </nav>
-        <footer><span>V3.0　/　<span id="alphaVersion">Alpha 0.6.1</span></span><span>雨夜港区 · 07 号码头</span></footer>
+        <footer><span>V3.0 · <span id="alphaVersion">Alpha 0.6.2</span></span></footer>
       </section>
       <section id="folio" hidden aria-labelledby="bookHeading">
         <header>
-          <button id="closeBook"><i data-icon="next"></i>返回主菜单</button>
-          <h2><i data-icon="falcon"></i><span id="bookHeading"></span></h2>
-          <strong>DEAD DROP</strong>
+          <button id="closeBook"><span class="back-arrow" aria-hidden="true">←</span>返回主菜单</button>
+          <h2><span id="bookHeading"></span></h2>
+          <div class="folio-brand" aria-hidden="true">
+            <span class="title-cards"><i class="card-back"></i><i class="card-front"></i></span>
+            <strong>DEAD DROP</strong>
+          </div>
         </header>
         <section id="trainingPage" hidden>
           <div class="left-leaf book-index">
@@ -55,24 +64,24 @@
         </section>
         <section id="agentsPage" hidden>
           <nav id="factions" aria-label="阵营">
-            <button data-faction="ally"><i data-icon="falcon"></i>灰隼</button>
-            <button data-faction="enemy"><i data-icon="obsidian"></i>黑曜石</button>
+            <button data-faction="ally">灰隼</button>
+            <button data-faction="enemy">黑曜石</button>
           </nav>
           <div class="left-leaf">
             <div id="filePortrait" class="portrait"></div>
             <nav id="fileRoster" aria-label="选择探员"></nav>
           </div>
           <div class="right-leaf">
-            <div class="agent-name"><h3 id="fileName"></h3><strong id="fileCode"></strong><em class="ink-seal">机密</em></div>
+            <div class="agent-name"><h3 id="fileName"></h3><strong id="fileCode"></strong></div>
             <div id="fileFacts"></div>
             <div class="file-caption">行动指令<span id="fileHint"></span></div>
             <div id="fileSkills" aria-label="选择演示技能"></div>
-            <button id="playDemo" class="brush"><i data-icon="play"></i>播放演示</button>
+            <button id="playDemo" class="brush">播放演示</button>
           </div>
         </section>
         <section id="manualPage" hidden>
           <div class="left-leaf book-index">
-            <span class="folio-id">FIELD MANUAL　/　02</span><h3>行动目录</h3>
+            <h3>行动目录</h3>
             <nav id="chapters" aria-label="手册目录"></nav>
             <a href="rules.html" target="_blank" rel="noopener">完整 3.0 规则书 ↗</a>
           </div>
@@ -83,7 +92,6 @@
         </section>
         <section id="recordsPage" hidden>
           <div class="left-leaf record-index">
-            <span class="folio-id">MISSION LOG　/　灰隼小队</span>
             <h3>累计战绩<span id="recordCount"></span></h3>
             <div id="recordTotals">
               <span><b id="winCount"></b>胜利</span><span><b id="lossCount"></b>战败</span><span><b id="drawCount"></b>平局</span>
@@ -92,10 +100,10 @@
               <h4 id="recordTitle"></h4><p id="recordSummary"></p>
             </div>
             <p id="recordHint" role="status"></p>
-            <button id="recordStart" class="brush"><i data-icon="diamond"></i>开始行动</button>
+            <button id="recordStart" class="brush">开始行动</button>
           </div>
           <div class="right-leaf record-sheet">
-            <div class="record-heading"><i data-icon="orders"></i>正式行动<span>存活与伤害均按我方 / 敌方排列</span></div>
+            <div class="record-heading">正式行动<span>存活与伤害均按我方 / 敌方排列</span></div>
             <div id="recordList" aria-live="polite"></div>
             <div class="page-turn">
               <button id="prevRecords">← 上一页</button><span id="recordPage"></span><button id="nextRecords">下一页 →</button>
@@ -104,8 +112,7 @@
         </section>
         <section id="settingsPage" hidden>
           <div class="left-leaf book-index">
-            <span class="folio-id">DEAD DROP　/　V3.0</span><h3>行动偏好</h3>
-            <div class="dispatch-art" aria-hidden="true"><i data-icon="signal"></i></div>
+            <h3>行动偏好</h3>
             <p id="storageHint" role="status">设置会自动保存在当前浏览器。</p>
             <button id="resetPrefs">恢复默认设置</button>
           </div>
@@ -234,7 +241,7 @@
   </main>
 
   <dialog id="gallery" aria-label="技能图鉴">
-    <div class="dialog-heading"><h2>技能图鉴 <small> / FIELD DOSSIERS</small></h2><button id="closeGallery" aria-label="关闭图鉴">×</button></div>
+    <div class="dialog-heading"><h2>技能图鉴</h2><button id="closeGallery" aria-label="关闭图鉴">×</button></div>
     <nav id="galleryTabs" aria-label="角色档案"></nav>
     <div class="gallery-scene">
       <div id="characterPrint"></div>
@@ -250,7 +257,7 @@
 
   <dialog id="matchPrefs" aria-labelledby="matchPrefsTitle">
     <header class="dialog-heading">
-      <h2 id="matchPrefsTitle">局内设置 <small>FIELD SETTINGS</small></h2>
+      <h2 id="matchPrefsTitle">局内设置</h2>
       <button id="closePrefs" aria-label="关闭设置">×</button>
     </header>
     <label class="pref-line">游戏音效<input id="matchAudio" type="checkbox"></label>
@@ -270,7 +277,7 @@
   </dialog>
   <dialog id="helpDialog" aria-labelledby="quickTitle">
     <header class="dialog-heading">
-      <h2 id="quickTitle"><i data-icon="book"></i>规则速查 <small>FIELD MANUAL　/　3.0</small></h2>
+      <h2 id="quickTitle">规则速查</h2>
       <button id="closeHelpBtn" aria-label="关闭规则">×</button>
     </header>
     <div class="quick-body">
@@ -306,7 +313,7 @@
   </dialog>
   <dialog id="replayDialog" aria-labelledby="replayHeading">
     <header class="panel-heading">
-      <div><small>DEAD DROP　/　PUBLIC LOG</small><h2 id="replayHeading">公开战报</h2></div>
+      <div><h2 id="replayHeading">公开战报</h2></div>
       <div class="round-picker">
         <button id="prevRound">‹ 上一轮</button>
         <select id="replayRound" aria-label="选择复盘轮次"></select>
@@ -323,7 +330,7 @@
     </footer>
   </dialog>
   <dialog id="courseDone" aria-labelledby="courseTitle">
-    <div class="dialog-heading"><small>FIELD TRAINING　/　战术演练</small><strong id="courseProgress"></strong></div>
+    <div class="dialog-heading"><small>战术演练</small><strong id="courseProgress"></strong></div>
     <h2 id="courseTitle"></h2>
     <p id="courseNotice"></p>
     <button id="courseGallery">课后图鉴 · 六种杀手锏 →</button>

@@ -1,10 +1,12 @@
 # 暗牌交锋 / DEAD DROP
 
-**3 v 3 同步暗牌战术对决 · Alpha 0.6.1 公开试玩版 · 单人对战 AI**
+**3 v 3 同步暗牌战术对决 · Alpha 0.6.2 公开试玩版（冷战手绘美术重制） · 单人对战 AI**
 
 ![雨夜港区主菜单](screenshots/harbor.jpg)
 
-**[在线试玩](https://wesker63.github.io/dead-drop/)　·　[下载离线版](https://github.com/wesker63/dead-drop/releases/download/v0.6.1-alpha/DEAD-DROP-Alpha-0.6.1-offline.zip)　·　[完整规则书](https://wesker63.github.io/dead-drop/rules.html)　·　[反馈问题](https://github.com/wesker63/dead-drop/issues)　·　[更新日志](CHANGELOG.md)**
+**[在线试玩](https://wesker63.github.io/dead-drop/)　·　[版本与离线包](https://github.com/wesker63/dead-drop/releases)　·　[完整规则书](https://wesker63.github.io/dead-drop/rules.html)　·　[反馈问题](https://github.com/wesker63/dead-drop/issues)　·　[更新日志](CHANGELOG.md)**
+
+> **最新更新（Alpha 0.6.2）**：全量重制为冷战炭黑手绘美术体系——更新全部界面与弹窗、6 位探员立绘、19 张技能卡牌插画、6 位战场角色模型与特效，以及 3 套专属 07 号码头雨夜底图。玩法规则与本地存档完全兼容，详见 [更新日志](CHANGELOG.md)。
 
 推荐使用桌面浏览器。首次游玩可以从「战术演练」开始，离线版请完整解压后双击 `index.html`。
 
